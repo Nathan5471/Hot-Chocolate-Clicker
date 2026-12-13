@@ -172,3 +172,109 @@ export const sendFriendRequest = async (
     throw new Error("Failed to send friend request");
   }
 };
+
+export const acceptFriendRequest = async (
+  friendRequestId: number,
+  userId: number,
+) => {
+  try {
+    const friendRequest = await prisma.friend.findUnique({
+      where: { id: friendRequestId },
+    });
+    if (!friendRequest) {
+      throw new Error("Friend request not found");
+    }
+
+    if (friendRequest.user2Id !== userId) {
+      throw new Error("You are not authorized to accept this friend request");
+    }
+    if (friendRequest.status !== "PENDING") {
+      throw new Error("Friend request is not pending");
+    }
+
+    await prisma.friend.update({
+      where: { id: friendRequestId },
+      data: { status: "ACCEPTED" },
+    });
+
+    const updatedFriendRequests = await prisma.friend.findMany({
+      where: {
+        user2Id: userId,
+        status: "PENDING",
+      },
+    });
+    return updatedFriendRequests;
+  } catch (error) {
+    console.error("Error during accepting friend request:", error);
+    throw new Error("Failed to accept friend request");
+  }
+};
+
+export const rejectFriendRequest = async (
+  friendRequestId: number,
+  userId: number,
+) => {
+  try {
+    const friendRequest = await prisma.friend.findUnique({
+      where: { id: friendRequestId },
+    });
+    if (!friendRequest) {
+      throw new Error("Friend request not found");
+    }
+    if (friendRequest.user2Id !== userId) {
+      throw new Error("You are not authorized to reject this friend request");
+    }
+    if (friendRequest.status !== "PENDING") {
+      throw new Error("Friend request is not pending");
+    }
+    await prisma.friend.delete({
+      where: { id: friendRequestId },
+    });
+
+    const updatedFriendRequests = await prisma.friend.findMany({
+      where: {
+        user2Id: userId,
+        status: "PENDING",
+      },
+    });
+    return updatedFriendRequests;
+  } catch (error) {
+    console.error("Error during rejecting friend request:", error);
+    throw new Error("Failed to reject friend request");
+  }
+};
+
+export const cancelFriendRequest = async (
+  friendRequestId: number,
+  userId: number,
+) => {
+  try {
+    const friendRequest = await prisma.friend.findUnique({
+      where: { id: friendRequestId },
+    });
+    if (!friendRequest) {
+      throw new Error("Friend request not found");
+    }
+    if (friendRequest.user1Id !== userId) {
+      throw new Error("You are not authorized to cancel this friend request");
+    }
+    if (friendRequest.status !== "PENDING") {
+      throw new Error("Friend request is not pending");
+    }
+
+    await prisma.friend.delete({
+      where: { id: friendRequestId },
+    });
+
+    const updatedSendFriendRequests = await prisma.friend.findMany({
+      where: {
+        user1Id: userId,
+        status: "PENDING",
+      },
+    });
+    return updatedSendFriendRequests;
+  } catch (error) {
+    console.error("Error during canceling friend request:", error);
+    throw new Error("Failed to cancel friend request");
+  }
+};

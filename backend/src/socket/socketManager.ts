@@ -13,6 +13,9 @@ import {
   updateUsername,
   updatePassword,
   sendFriendRequest,
+  acceptFriendRequest,
+  rejectFriendRequest,
+  cancelFriendRequest,
 } from "../controllers/authController";
 import socketAuthenticate from "../utils/socketAuthenticate";
 
@@ -46,7 +49,7 @@ const gameSocket = (io: Server) => {
   });
 
   io.on("connection", async (socket: Socket) => {
-    const user = (socket as any).user;
+    let user = (socket as any).user;
     socket.join("waitingRoom");
     const games = await getGames();
     socket.emit("games", games);
@@ -100,11 +103,25 @@ const gameSocket = (io: Server) => {
       try {
         const updatedUser = await updateUsername(user.id, newUsername);
         (socket as any).user = updatedUser;
+        user = updatedUser;
         socket.emit("userUpdated");
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : "Failed to update username";
         socket.emit("error", { action: "updateUsername", errorMessage });
+      }
+    });
+
+    socket.on("updatePassword", async (newPassword: string) => {
+      try {
+        const updatedUser = await updatePassword(user.id, newPassword);
+        (socket as any).user = updatedUser;
+        user = updatedUser;
+        socket.emit("userUpdated");
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to update password";
+        socket.emit("error", { action: "updatePassword", errorMessage });
       }
     });
 
@@ -114,7 +131,7 @@ const gameSocket = (io: Server) => {
           user.id,
           receiverUsername,
         );
-        socket.emit("friendRequestSent", friendRequests);
+        socket.emit("friendRequests", friendRequests);
       } catch (error) {
         const errorMessage =
           error instanceof Error
@@ -124,15 +141,51 @@ const gameSocket = (io: Server) => {
       }
     });
 
-    socket.on("updatePassword", async (newPassword: string) => {
+    socket.on("acceptFriendRequest", async (friendRequestId: number) => {
       try {
-        const updatedUser = await updatePassword(user.id, newPassword);
-        (socket as any).user = updatedUser;
-        socket.emit("userUpdated");
+        const updatedFriendRequest = await acceptFriendRequest(
+          friendRequestId,
+          user.id,
+        );
+        socket.emit("friendRequests", updatedFriendRequest);
       } catch (error) {
         const errorMessage =
-          error instanceof Error ? error.message : "Failed to update password";
-        socket.emit("error", { action: "updatePassword", errorMessage });
+          error instanceof Error
+            ? error.message
+            : "Failed to accept friend request";
+        socket.emit("error", { action: "acceptFriendRequest", errorMessage });
+      }
+    });
+
+    socket.on("rejectFriendRequest", async (friendRequestId: number) => {
+      try {
+        const updatedFriendRequest = await rejectFriendRequest(
+          friendRequestId,
+          user.id,
+        );
+        socket.emit("friendRequests", updatedFriendRequest);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to reject friend request";
+        socket.emit("error", { action: "rejectFriendRequest", errorMessage });
+      }
+    });
+
+    socket.on("cancelFriendRequest", async (friendRequestId: number) => {
+      try {
+        const updatedSendFriendRequests = await cancelFriendRequest(
+          friendRequestId,
+          user.id,
+        );
+        socket.emit("sendFriendRequests", updatedSendFriendRequests);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to cancel friend request";
+        socket.emit("error", { action: "cancelFriendRequest", errorMessage });
       }
     });
 
