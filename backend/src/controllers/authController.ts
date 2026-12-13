@@ -1,39 +1,70 @@
 import prisma from "../prisma/client";
 import bcrypt from "bcrypt";
+import generateToken from "../utils/generateToken";
 
-export const signup = async (username: string, password: string) => {
-  const existingUser = await prisma.user.findUnique({
-    where: { username },
-  });
+export const signup = async (req: any, res: any) => {
+  const { username, password } = req.body as {
+    username: string;
+    password: string;
+  };
 
-  if (existingUser) {
-    throw new Error("Username already exists");
+  try {
+    const existingUser = await prisma.user.findUnique({
+      where: { username },
+    });
+
+    if (existingUser) {
+      return res.status(400).json({ error: "Username already exists" });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await prisma.user.create({
+      data: {
+        username,
+        password: hashedPassword,
+      },
+    });
+
+    return res.status(201).json({ message: "User created successfully" });
+  } catch (error) {
+    console.error("Error during signup:", error);
+    return res.status(500).json({ error: "Failed to signup" });
   }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const newUser = await prisma.user.create({
-    data: {
-      username,
-      password: hashedPassword,
-    },
-  });
-
-  return newUser;
 };
 
-export const login = async (username: string, password: string) => {
-  const user = await prisma.user.findUnique({
-    where: { username },
-  });
+export const login = async (req: any, res: any) => {
+  const { username, password } = req.body as {
+    username: string;
+    password: string;
+  };
 
-  if (!user) {
-    throw new Error("Username or password is incorrect");
+  try {
+    const user = await prisma.user.findUnique({
+      where: { username },
+    });
+
+    if (!user) {
+      return res
+        .status(400)
+        .json({ error: "Username or password is incorrect" });
+    }
+
+    const passwordMatch = await bcrypt.compare(password, user.password);
+    if (!passwordMatch) {
+      return res
+        .status(400)
+        .json({ error: "Username or password is incorrect" });
+    }
+
+    const token = generateToken(user.id);
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: "strict",
+      maxAge: 90 * 24 * 60 * 60 * 1000, // 90 days
+    });
+    return res.status(200).json({ message: "Login successful" });
+  } catch (error) {
+    console.error("Error during login:", error);
+    return res.status(500).json({ error: "Failed to login" });
   }
-
-  const passwordMatch = await bcrypt.compare(password, user.password);
-  if (!passwordMatch) {
-    throw new Error("Username or password is incorrect");
-  }
-
-  return user;
 };

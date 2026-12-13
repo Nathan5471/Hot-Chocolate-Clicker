@@ -1,5 +1,4 @@
 import { Server, Socket } from "socket.io";
-import { signup, login } from "../controllers/authController";
 import {
   getGames,
   getGame,
@@ -25,30 +24,6 @@ const gameSocket = (io: Server) => {
     const games = await getGames();
     socket.emit("games", games);
     let chosenGame = null as null | number;
-
-    socket.on("signup", async (username: string, password: string) => {
-      try {
-        const newUser = await signup(username, password);
-        socket.emit("signupSuccess", {
-          userId: newUser.id,
-          username: newUser.username,
-        });
-      } catch (error) {
-        socket.emit("error", { action: "signup", error });
-      }
-    });
-
-    socket.on("login", async (username: string, password: string) => {
-      try {
-        const user = await login(username, password);
-        socket.emit("loginSuccess", {
-          userId: user.id,
-          username: user.username,
-        });
-      } catch (error) {
-        socket.emit("error", { action: "login", error });
-      }
-    });
 
     socket.on("joinGame", async (gameId: number) => {
       try {
