@@ -154,6 +154,7 @@ function App() {
             <img
               src="/hotChocolate.png"
               alt="Hot Chocolate"
+              draggable={false}
               className="w-11/12 h-11/12"
               onClick={clickButton}
             />
