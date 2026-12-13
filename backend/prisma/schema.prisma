@@ -13,6 +13,12 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id       Int    @id @default(autoincrement())
+  username String @unique
+  password String
+}
+
 model Game {
   id                              Int    @id @default(autoincrement())
   hotChocolates                   BigInt @default(0)

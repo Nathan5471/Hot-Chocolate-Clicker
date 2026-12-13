@@ -3,7 +3,7 @@ import { createServer } from "http";
 import { Server } from "socket.io";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
-import gameSocket from "./socket/gameSocket";
+import socketManager from "./socket/socketManager";
 
 dotenv.config();
 
@@ -17,7 +17,7 @@ const io = new Server(server, {
 app.use(express.json());
 app.use(cookieParser());
 
-gameSocket(io);
+socketManager(io);
 
 app.use(express.static("public"));
 

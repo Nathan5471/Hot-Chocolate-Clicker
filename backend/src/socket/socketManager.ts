@@ -1,4 +1,5 @@
 import { Server, Socket } from "socket.io";
+import { signup, login } from "../controllers/authController";
 import {
   getGames,
   getGame,
@@ -25,6 +26,30 @@ const gameSocket = (io: Server) => {
     socket.emit("games", games);
     let chosenGame = null as null | number;
 
+    socket.on("signup", async (username: string, password: string) => {
+      try {
+        const newUser = await signup(username, password);
+        socket.emit("signupSuccess", {
+          userId: newUser.id,
+          username: newUser.username,
+        });
+      } catch (error) {
+        socket.emit("error", { action: "signup", error });
+      }
+    });
+
+    socket.on("login", async (username: string, password: string) => {
+      try {
+        const user = await login(username, password);
+        socket.emit("loginSuccess", {
+          userId: user.id,
+          username: user.username,
+        });
+      } catch (error) {
+        socket.emit("error", { action: "login", error });
+      }
+    });
+
     socket.on("joinGame", async (gameId: number) => {
       try {
         const game = await getGame(gameId);
@@ -39,7 +64,7 @@ const gameSocket = (io: Server) => {
         }
         io.to(`game_${game.id}`).emit(
           "playerCount",
-          activePlayerCount[game.id]
+          activePlayerCount[game.id],
         );
       } catch (error) {
         socket.emit("error", { action: "join", error });
@@ -56,7 +81,7 @@ const gameSocket = (io: Server) => {
         activePlayerCount[game.id] = 1;
         io.to(`game_${game.id}`).emit(
           "playerCount",
-          activePlayerCount[game.id]
+          activePlayerCount[game.id],
         );
         const games = await getGames();
         io.to("waitingRoom").emit("games", games);
@@ -97,7 +122,7 @@ const gameSocket = (io: Server) => {
         activePlayerCount[chosenGame] -= 1;
         io.to(`game_${chosenGame}`).emit(
           "playerCount",
-          activePlayerCount[chosenGame]
+          activePlayerCount[chosenGame],
         );
       }
     });
