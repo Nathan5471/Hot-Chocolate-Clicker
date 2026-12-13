@@ -117,6 +117,68 @@ export const updatePassword = async (userId: number, newPassword: string) => {
   }
 };
 
+export const getFriendRequests = async (userId: number) => {
+  try {
+    const friendRequests = await prisma.friend.findMany({
+      where: {
+        user2Id: userId,
+        status: "PENDING",
+      },
+    });
+    return friendRequests;
+  } catch (error) {
+    console.error("Error during fetching friend requests:", error);
+    throw new Error("Failed to fetch friend requests");
+  }
+};
+
+export const getSentFriendRequests = async (userId: number) => {
+  try {
+    const sentFriendRequests = await prisma.friend.findMany({
+      where: {
+        user1Id: userId,
+        status: "PENDING",
+      },
+    });
+    return sentFriendRequests;
+  } catch (error) {
+    console.error("Error during fetching friend requests:", error);
+    throw new Error("Failed to fetch friend requests");
+  }
+};
+
+export const getFriends = async (userId: number) => {
+  try {
+    const friends = await prisma.friend.findMany({
+      where: {
+        OR: [
+          { user1Id: userId, status: "ACCEPTED" },
+          { user2Id: userId, status: "ACCEPTED" },
+        ],
+      },
+    });
+    return friends;
+  } catch (error) {
+    console.error("Error during fetching friend requests:", error);
+    throw new Error("Failed to fetch friend requests");
+  }
+};
+
+export const getBlockedUsers = async (userId: number) => {
+  try {
+    const blockedUsers = await prisma.friend.findMany({
+      where: {
+        user1Id: userId,
+        status: "BLOCKED",
+      },
+    });
+    return blockedUsers;
+  } catch (error) {
+    console.error("Error during fetching friend requests:", error);
+    throw new Error("Failed to fetch friend requests");
+  }
+};
+
 export const sendFriendRequest = async (
   senderId: number,
   receiverUsername: string,
@@ -329,6 +391,45 @@ export const blockUser = async (userId: number, blockedUsername: string) => {
   } catch (error) {
     console.error("Error during blocking user:", error);
     throw new Error("Failed to block user");
+  }
+};
+
+export const unblockUser = async (userId: number, blockId: number) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const blockedUser = await prisma.friend.findUnique({
+      where: { id: blockId },
+    });
+    if (!blockedUser) {
+      throw new Error("Blocked user not found");
+    }
+    if (blockedUser.user1Id !== userId) {
+      throw new Error("You are not authorized to unblock this user");
+    }
+    if (blockedUser.status !== "BLOCKED") {
+      throw new Error("This user is not blocked");
+    }
+
+    await prisma.friend.delete({
+      where: { id: blockId },
+    });
+
+    const updatedBlockedUsers = await prisma.friend.findMany({
+      where: {
+        user1Id: userId,
+        status: "BLOCKED",
+      },
+    });
+    return updatedBlockedUsers;
+  } catch (error) {
+    console.error("Error during unblocking user:", error);
+    throw new Error("Failed to unblock user");
   }
 };
 

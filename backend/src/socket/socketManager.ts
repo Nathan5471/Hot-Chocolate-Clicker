@@ -12,11 +12,16 @@ import {
 import {
   updateUsername,
   updatePassword,
+  getFriendRequests,
+  getSentFriendRequests,
+  getFriends,
+  getBlockedUsers,
   sendFriendRequest,
   acceptFriendRequest,
   rejectFriendRequest,
   cancelFriendRequest,
   blockUser,
+  unblockUser,
   removeFriend,
 } from "../controllers/authController";
 import socketAuthenticate from "../utils/socketAuthenticate";
@@ -127,6 +132,56 @@ const gameSocket = (io: Server) => {
       }
     });
 
+    socket.on("getFriendRequests", async () => {
+      try {
+        const friendRequests = await getFriendRequests(user.id);
+        socket.emit("friendRequests", friendRequests);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to get friend requests";
+        socket.emit("error", { action: "getFriendRequests", errorMessage });
+      }
+    });
+
+    socket.on("getSentFriendRequests", async () => {
+      try {
+        const sentFriendRequests = await getSentFriendRequests(user.id);
+        socket.emit("sentFriendRequests", sentFriendRequests);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to get sent friend requests";
+        socket.emit("error", { action: "getSentFriendRequests", errorMessage });
+      }
+    });
+
+    socket.on("getFriends", async () => {
+      try {
+        const friends = await getFriends(user.id);
+        socket.emit("friends", friends);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to get friends";
+        socket.emit("error", { action: "getFriends", errorMessage });
+      }
+    });
+
+    socket.on("getBlockedUsers", async () => {
+      try {
+        const blockedUsers = await getBlockedUsers(user.id);
+        socket.emit("blockedUsers", blockedUsers);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to get blocked users";
+        socket.emit("error", { action: "getBlockedUsers", errorMessage });
+      }
+    });
+
     socket.on("sendFriendRequest", async (receiverUsername: string) => {
       try {
         const friendRequests = await sendFriendRequest(
@@ -199,6 +254,17 @@ const gameSocket = (io: Server) => {
         const errorMessage =
           error instanceof Error ? error.message : "Failed to block user";
         socket.emit("error", { action: "blockUser", errorMessage });
+      }
+    });
+
+    socket.on("unblockUser", async (blockId: number) => {
+      try {
+        const updatedBlockedUsers = await unblockUser(blockId, user.id);
+        socket.emit("blockedUsers", updatedBlockedUsers);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to unblock user";
+        socket.emit("error", { action: "unblockUser", errorMessage });
       }
     });
 
