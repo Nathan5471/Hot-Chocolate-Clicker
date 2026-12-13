@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hot Chocolate Clicker - Login</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <form>
+      <h1>Login</h1>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required />
+      <label for="password">Password</label>
+      <div class="passwordContainer">
+        <input type="password" id="password" name="password" required />
+        <button type="button" id="togglePassword">Show</button>
+      </div>
+      <p class="error" id="error"></p>
+      <button type="submit">Login</button>
+      <p>Don't have an account? <a href="/signup">Sign up</a></p>
+    </form>
+  </body>
+  <script>
+    const togglePasswordButton = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    togglePasswordButton.addEventListener("click", () => {
+      const type =
+        passwordInput.getAttribute("type") === "password" ? "text" : "password";
+      passwordInput.setAttribute("type", type);
+      togglePasswordButton.textContent = type === "password" ? "Show" : "Hide";
+    });
+
+    const form = document.querySelector("form");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const errorLabel = document.getElementById("error");
+
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          window.location.href = "/";
+        } else {
+          errorLabel.textContent =
+            data.error || "An error occurred. Please try again.";
+        }
+      } catch (error) {
+        errorLabel.textContent = "An error occurred. Please try again.";
+      }
+    });
+  </script>
+</html>
