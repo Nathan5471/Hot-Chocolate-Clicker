@@ -202,7 +202,7 @@ function App() {
   if (currentPage === "accountSettings") {
     return (
       <div className="w-screen h-screen flex bg-primary-a0 items-center justify-center">
-        <div className="w-1/3 h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
+        <div className="w-1/3 h-4/7 flex flex-col bg-primary-a1 rounded-lg p-4">
           <h1 className="text-3xl text-center font-bold">Account Settings</h1>
           <label
             htmlFor="username"
@@ -219,7 +219,7 @@ function App() {
             className="mt-1 p-2 rounded-lg w-full bg-primary-a2"
           />
           {error && error.action === "updateUsername" && (
-            <p className="text-red-500 text-2xl mt-2">{error.errorMessage}</p>
+            <p className="text-red-500 text-lg mt-2">{error.errorMessage}</p>
           )}
           <button
             className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold"
@@ -250,7 +250,7 @@ function App() {
             </button>
           </div>
           {error && error.action === "updatePassword" && (
-            <p className="text-red-500 text-2xl mt-2">{error.errorMessage}</p>
+            <p className="text-red-500 text-lg mt-2">{error.errorMessage}</p>
           )}
           <button
             className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold"

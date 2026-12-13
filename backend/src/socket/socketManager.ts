@@ -98,7 +98,9 @@ const gameSocket = (io: Server) => {
         (socket as any).user = updatedUser;
         socket.emit("userUpdated");
       } catch (error) {
-        socket.emit("error", { action: "updateUsername", error });
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to update username";
+        socket.emit("error", { action: "updateUsername", errorMessage });
       }
     });
 
