@@ -38,6 +38,9 @@ function App() {
     4: { price: 3000000000, effect: 2 },
     5: { price: 600000000000, effect: 4 },
   };
+  const [newUsername, setNewUsername] = useState<string>("");
+  const [newPassword, setNewPassword] = useState<string>("");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
 
   useEffect(() => {
     socket.on("games", (games: number[]) => {
@@ -154,6 +157,70 @@ function App() {
             Create Game
           </button>
         </div>
+        <button
+          className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
+          onClick={() => setCurrentPage("accountSettings")}
+        >
+          Account Settings
+        </button>
+      </div>
+    );
+  }
+
+  if (currentPage === "accountSettings") {
+    return (
+      <div className="w-screen h-screen flex bg-primary-a0 items-center justify-center">
+        <div className="w-1/3 h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
+          <h1 className="text-3xl text-center font-bold">Account Settings</h1>
+          <label
+            htmlFor="username"
+            className="text-xl font-bold text-left mt-4"
+          >
+            New Username
+          </label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            value={newUsername}
+            onChange={(e) => setNewUsername(e.target.value)}
+            className="mt-1 p-2 rounded-lg w-full bg-primary-a2"
+          />
+          <button className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold">
+            Update Username
+          </button>
+          <label
+            htmlFor="password"
+            className="text-xl font-bold text-left mt-4"
+          >
+            New Password
+          </label>
+          <div className="flex flex-row gap-2 mt-1">
+            <input
+              type={showPassword ? "text" : "password"}
+              id="password"
+              name="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="p-2 rounded-lg w-full bg-primary-a2"
+            />
+            <button
+              className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
+          <button className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold">
+            Update Password
+          </button>
+        </div>
+        <button
+          className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
+          onClick={() => setCurrentPage("gameList")}
+        >
+          Back
+        </button>
       </div>
     );
   }
@@ -162,6 +229,12 @@ function App() {
     return (
       <div className="w-screen h-screen flex flex-row bg-primary-a0 items-center justify-center">
         <h1 className="text-3xl font-bold">Game not found</h1>
+        <button
+          className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
+          onClick={() => setCurrentPage("accountSettings")}
+        >
+          Account Settings
+        </button>
       </div>
     );
   }
@@ -470,6 +543,12 @@ function App() {
         <p className="absolute top-2 left-2 text-xl">
           {playerCount} Players Online
         </p>
+        <button
+          className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
+          onClick={() => setCurrentPage("accountSettings")}
+        >
+          Account Settings
+        </button>
       </div>
     );
   }
