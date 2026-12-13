@@ -3,28 +3,32 @@ import socket from "./socket";
 import formatNumber from "./utils/formatNumber";
 import { toast } from "react-toastify";
 
+interface Game {
+  id: number;
+  hotChocolates: number;
+  allTimeHotChocolates: number;
+  hotChocolatesPerClick: number;
+  hotChocolatesPerClickMultiplier: number;
+  hotChocolatesPerSecond: number;
+  purchasedBoosters: number[];
+  upgrade1: number;
+  upgrade2: number;
+  upgrade3: number;
+  upgrade4: number;
+  upgrade5: number;
+  upgrade6: number;
+  upgrade7: number;
+  upgrade8: number;
+  upgrade9: number;
+  upgrade10: number;
+  upgrade11: number;
+}
+
 function App() {
-  interface Game {
-    id: number;
-    hotChocolates: number;
-    allTimeHotChocolates: number;
-    hotChocolatesPerClick: number;
-    hotChocolatesPerClickMultiplier: number;
-    hotChocolatesPerSecond: number;
-    purchasedBoosters: number[];
-    upgrade1: number;
-    upgrade2: number;
-    upgrade3: number;
-    upgrade4: number;
-    upgrade5: number;
-    upgrade6: number;
-    upgrade7: number;
-    upgrade8: number;
-    upgrade9: number;
-    upgrade10: number;
-    upgrade11: number;
-  }
-  const [gameList, setGameList] = useState<number[] | null>(null);
+  const [currentPage, setCurrentPage] = useState<
+    "loading" | "gameList" | "createGame" | "inGame" | "accountSettings"
+  >("loading");
+  const [gameList, setGameList] = useState<number[]>([]);
   const [game, setGame] = useState<Game | null>(null);
   const [playerCount, setPlayerCount] = useState<number>(0);
   const boosterMap = {
@@ -38,6 +42,9 @@ function App() {
   useEffect(() => {
     socket.on("games", (games: number[]) => {
       setGameList(games);
+      if (!game) {
+        setCurrentPage("gameList");
+      }
     });
 
     socket.on("gameJoined", (game: Game) => {
@@ -67,10 +74,11 @@ function App() {
 
   const joinGame = (gameId: number) => {
     socket.emit("joinGame", gameId);
+    setCurrentPage("inGame");
   };
 
   const createGame = () => {
-    socket.emit("createGame");
+    setCurrentPage("createGame"); // I'm gonna make a new page for making a game with settings like a monkeytype tribe
   };
 
   const clickButton = () => {
@@ -113,9 +121,15 @@ function App() {
     socket.emit("purchaseBooster", game.id, booster);
   };
 
-  if (!game && !gameList) return;
+  if (currentPage === "loading") {
+    return (
+      <div className="w-screen h-screen flex flex-row bg-primary-a0 items-center justify-center">
+        <h1 className="text-3xl font-bold">Loading...</h1>
+      </div>
+    );
+  }
 
-  if (!game && gameList) {
+  if (currentPage === "gameList") {
     return (
       <div className="w-screen h-screen flex flex-row bg-primary-a0 items-center justify-center">
         <div className="w-1/3 h-1/2 flex flex-col items-center bg-primary-a1 rounded-lg p-4">
@@ -144,293 +158,321 @@ function App() {
     );
   }
 
-  if (!game) return;
+  if (currentPage === "inGame" && !game) {
+    return (
+      <div className="w-screen h-screen flex flex-row bg-primary-a0 items-center justify-center">
+        <h1 className="text-3xl font-bold">Game not found</h1>
+      </div>
+    );
+  }
 
-  return (
-    <div className="w-screen h-screen flex flex-row">
-      <div className="w-2/3 flex flex-row items-center justify-center bg-primary-a0">
-        <div className="w-2/5 aspect-square flex items-center justify-center bg-primary-a1 rounded-lg p-4">
-          <button className="w-11/12 h-11/12 flex items-center justify-center hover:scale-110 transition-transform">
-            <img
-              src="/hotChocolate.png"
-              alt="Hot Chocolate"
-              draggable={false}
-              className="w-11/12 h-11/12"
-              onClick={clickButton}
-            />
-          </button>
-        </div>
-        <div className="h-8/12 ml-2 flex flex-col p-2 bg-primary-a1 rounded-lg">
-          <h2 className="text-xl font-bold">Stats</h2>
-          <div className="flex flex-col mt-2 gap-2">
-            <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
-              <p className="text-2xl">
-                {formatNumber(
-                  game.hotChocolatesPerClick *
-                    game.hotChocolatesPerClickMultiplier,
-                )}
-              </p>
-              <p>Per Click</p>
-            </div>
-            <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
-              <p className="text-2xl">
-                {formatNumber(game.hotChocolatesPerSecond)}
-              </p>
-              <p>Per Second</p>
-            </div>
-            <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
-              <p className="text-2xl">
-                {formatNumber(
-                  game.upgrade1 +
-                    game.upgrade2 +
-                    game.upgrade3 +
-                    game.upgrade4 +
-                    game.upgrade5 +
-                    game.upgrade6 +
-                    game.upgrade7 +
-                    game.upgrade8 +
-                    game.upgrade9 +
-                    game.upgrade10 +
-                    game.upgrade11,
-                )}
-              </p>
-              <p>Purchases</p>
-            </div>
-            <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
-              <p className="text-2xl">
-                {formatNumber(game.allTimeHotChocolates)}
-              </p>
-              <p>All Time</p>
+  if (currentPage === "inGame" && game) {
+    return (
+      <div className="w-screen h-screen flex flex-row">
+        <div className="w-2/3 flex flex-row items-center justify-center bg-primary-a0">
+          <div className="w-2/5 aspect-square flex items-center justify-center bg-primary-a1 rounded-lg p-4">
+            <button className="w-11/12 h-11/12 flex items-center justify-center hover:scale-110 transition-transform">
+              <img
+                src="/hotChocolate.png"
+                alt="Hot Chocolate"
+                draggable={false}
+                className="w-11/12 h-11/12"
+                onClick={clickButton}
+              />
+            </button>
+          </div>
+          <div className="h-8/12 ml-2 flex flex-col p-2 bg-primary-a1 rounded-lg">
+            <h2 className="text-xl font-bold">Stats</h2>
+            <div className="flex flex-col mt-2 gap-2">
+              <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
+                <p className="text-2xl">
+                  {formatNumber(
+                    game.hotChocolatesPerClick *
+                      game.hotChocolatesPerClickMultiplier,
+                  )}
+                </p>
+                <p>Per Click</p>
+              </div>
+              <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
+                <p className="text-2xl">
+                  {formatNumber(game.hotChocolatesPerSecond)}
+                </p>
+                <p>Per Second</p>
+              </div>
+              <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
+                <p className="text-2xl">
+                  {formatNumber(
+                    game.upgrade1 +
+                      game.upgrade2 +
+                      game.upgrade3 +
+                      game.upgrade4 +
+                      game.upgrade5 +
+                      game.upgrade6 +
+                      game.upgrade7 +
+                      game.upgrade8 +
+                      game.upgrade9 +
+                      game.upgrade10 +
+                      game.upgrade11,
+                  )}
+                </p>
+                <p>Purchases</p>
+              </div>
+              <div className="w-25 h-full flex flex-col items-center bg-primary-a2 rounded-lg p-2">
+                <p className="text-2xl">
+                  {formatNumber(game.allTimeHotChocolates)}
+                </p>
+                <p>All Time</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div className="w-1/3 h-screen flex flex-col items-center bg-primary-a1 p-6">
-        <h1 className="text-3xl font-bold text-center mb-2">
-          {formatNumber(game.hotChocolates)} Hot Chocolates
-        </h1>
-        <div className="w-full h-full overflow-y-auto flex flex-col gap-2">
-          {(() => {
-            const remainingBoosters = Object.keys(boosterMap).filter(
-              (booster) => {
-                return !game.purchasedBoosters.includes(Number(booster));
-              },
-            );
-            const booster =
-              boosterMap[Number(remainingBoosters[0]) as 1 | 2 | 3 | 4 | 5];
-            return (
-              <button
-                className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-                onClick={() => purchaseBooster(Number(remainingBoosters[0]))}
-              >
-                <div className="flex flex-row w-full">
-                  <h2 className="text-lg text-left font-bold">
-                    Booster #{remainingBoosters[0]}
-                  </h2>
-                  <p className="ml-auto">{formatNumber(booster.price)} HCs</p>
-                </div>
-                <p>Multiplies hot chocolates per click by {booster.effect}x</p>
-              </button>
-            );
-          })()}
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(1)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                More Chocolate ({formatNumber(game.upgrade1)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 1 * 0.4) * 1.4 ** game.upgrade1),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Get 15 more hot chocolate per click</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(2)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Better Machine ({formatNumber(game.upgrade2)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 2 * 0.4) * 1.4 ** game.upgrade2),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make 80 hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(3)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Automated Machine ({formatNumber(game.upgrade3)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 3 * 0.4) * 1.4 ** game.upgrade3),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make 300 hot chocholates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(4)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Extra Machine ({formatNumber(game.upgrade4)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 4 * 0.4) * 1.4 ** game.upgrade4),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(1000)} hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(5)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Employee ({formatNumber(game.upgrade5)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 5 * 0.4) * 1.4 ** game.upgrade5),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(20000)} hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(6)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Shop ({formatNumber(game.upgrade6)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 6 * 0.4) * 1.4 ** game.upgrade6),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(130000)} hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(7)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Super Machine ({formatNumber(game.upgrade7)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 7 * 0.4) * 1.4 ** game.upgrade7),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(750000)} hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(8)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Super Store ({formatNumber(game.upgrade8)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 8 * 0.4) * 1.4 ** game.upgrade8),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(1000000)} hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(9)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Factory ({formatNumber(game.upgrade9)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(105.36 ** (0.6 + 9 * 0.4) * 1.4 ** game.upgrade9),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(15000000)} hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(10)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Chocolate Training ({formatNumber(game.upgrade10)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(
-                    105.36 ** (0.6 + 10 * 0.4) * 1.4 ** game.upgrade10,
-                  ),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(64000000)} hot chocolates per second</p>
-          </button>
-          <button
-            className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
-            onClick={() => purchaseUpgrade(11)}
-          >
-            <div className="flex flex-row w-full">
-              <h2 className="text-lg text-left font-bold">
-                Plantation ({formatNumber(game.upgrade11)})
-              </h2>
-              <p className="ml-auto">
-                {formatNumber(
-                  Math.round(
-                    105.36 ** (0.6 + 11 * 0.4) * 1.4 ** game.upgrade11,
-                  ),
-                )}{" "}
-                HCs
-              </p>
-            </div>
-            <p>Make {formatNumber(100000000)} hot chocolates per second</p>
-          </button>
+        <div className="w-1/3 h-screen flex flex-col items-center bg-primary-a1 p-6">
+          <h1 className="text-3xl font-bold text-center mb-2">
+            {formatNumber(game.hotChocolates)} Hot Chocolates
+          </h1>
+          <div className="w-full h-full overflow-y-auto flex flex-col gap-2">
+            {(() => {
+              const remainingBoosters = Object.keys(boosterMap).filter(
+                (booster) => {
+                  return !game.purchasedBoosters.includes(Number(booster));
+                },
+              );
+              const booster =
+                boosterMap[Number(remainingBoosters[0]) as 1 | 2 | 3 | 4 | 5];
+              return (
+                <button
+                  className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+                  onClick={() => purchaseBooster(Number(remainingBoosters[0]))}
+                >
+                  <div className="flex flex-row w-full">
+                    <h2 className="text-lg text-left font-bold">
+                      Booster #{remainingBoosters[0]}
+                    </h2>
+                    <p className="ml-auto">{formatNumber(booster.price)} HCs</p>
+                  </div>
+                  <p>
+                    Multiplies hot chocolates per click by {booster.effect}x
+                  </p>
+                </button>
+              );
+            })()}
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(1)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  More Chocolate ({formatNumber(game.upgrade1)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 1 * 0.4) * 1.4 ** game.upgrade1,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Get 15 more hot chocolate per click</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(2)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Better Machine ({formatNumber(game.upgrade2)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 2 * 0.4) * 1.4 ** game.upgrade2,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make 80 hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(3)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Automated Machine ({formatNumber(game.upgrade3)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 3 * 0.4) * 1.4 ** game.upgrade3,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make 300 hot chocholates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(4)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Extra Machine ({formatNumber(game.upgrade4)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 4 * 0.4) * 1.4 ** game.upgrade4,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(1000)} hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(5)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Employee ({formatNumber(game.upgrade5)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 5 * 0.4) * 1.4 ** game.upgrade5,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(20000)} hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(6)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Shop ({formatNumber(game.upgrade6)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 6 * 0.4) * 1.4 ** game.upgrade6,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(130000)} hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(7)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Super Machine ({formatNumber(game.upgrade7)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 7 * 0.4) * 1.4 ** game.upgrade7,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(750000)} hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(8)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Super Store ({formatNumber(game.upgrade8)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 8 * 0.4) * 1.4 ** game.upgrade8,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(1000000)} hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(9)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Factory ({formatNumber(game.upgrade9)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 9 * 0.4) * 1.4 ** game.upgrade9,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(15000000)} hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(10)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Chocolate Training ({formatNumber(game.upgrade10)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 10 * 0.4) * 1.4 ** game.upgrade10,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(64000000)} hot chocolates per second</p>
+            </button>
+            <button
+              className="w-full h-20 flex flex-col bg-primary-a2 hover:bg-primary-a3 transition-colors rounded-lg p-2"
+              onClick={() => purchaseUpgrade(11)}
+            >
+              <div className="flex flex-row w-full">
+                <h2 className="text-lg text-left font-bold">
+                  Plantation ({formatNumber(game.upgrade11)})
+                </h2>
+                <p className="ml-auto">
+                  {formatNumber(
+                    Math.round(
+                      105.36 ** (0.6 + 11 * 0.4) * 1.4 ** game.upgrade11,
+                    ),
+                  )}{" "}
+                  HCs
+                </p>
+              </div>
+              <p>Make {formatNumber(100000000)} hot chocolates per second</p>
+            </button>
+          </div>
         </div>
+        <p className="absolute top-2 left-2 text-xl">
+          {playerCount} Players Online
+        </p>
       </div>
-      <p className="absolute top-2 left-2 text-xl">
-        {playerCount} Players Online
-      </p>
-    </div>
-  );
+    );
+  }
 }
 
 export default App;
