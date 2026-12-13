@@ -9,7 +9,11 @@ import {
   purchaseBooster,
   tickHotChocolatesPerSecond,
 } from "../controllers/gameController";
-import { updateUsername, updatePassword } from "../controllers/authController";
+import {
+  updateUsername,
+  updatePassword,
+  sendFriendRequest,
+} from "../controllers/authController";
 import socketAuthenticate from "../utils/socketAuthenticate";
 
 const gameSocket = (io: Server) => {
@@ -101,6 +105,22 @@ const gameSocket = (io: Server) => {
         const errorMessage =
           error instanceof Error ? error.message : "Failed to update username";
         socket.emit("error", { action: "updateUsername", errorMessage });
+      }
+    });
+
+    socket.on("sendFriendRequest", async (receiverUsername: string) => {
+      try {
+        const friendRequests = await sendFriendRequest(
+          user.id,
+          receiverUsername,
+        );
+        socket.emit("friendRequestSent", friendRequests);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to send friend request";
+        socket.emit("error", { action: "sendFriendRequest", errorMessage });
       }
     });
 

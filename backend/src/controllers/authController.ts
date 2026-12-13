@@ -116,3 +116,59 @@ export const updatePassword = async (userId: number, newPassword: string) => {
     throw new Error("Failed to update password");
   }
 };
+
+export const sendFriendRequest = async (
+  senderId: number,
+  receiverUsername: string,
+) => {
+  try {
+    const sender = await prisma.user.findUnique({
+      where: { id: senderId },
+    });
+    if (!sender) {
+      throw new Error("Sender not found");
+    }
+
+    const receiver = await prisma.user.findUnique({
+      where: { username: receiverUsername },
+    });
+    if (!receiver) {
+      throw new Error("User not found");
+    }
+
+    const existingFriend = await prisma.friend.findFirst({
+      where: {
+        OR: [
+          { user1Id: sender.id, user2Id: receiver.id },
+          { user1Id: receiver.id, user2Id: sender.id },
+        ],
+      },
+    });
+
+    if (existingFriend && existingFriend.status === "ACCEPTED") {
+      throw new Error("You are already friends");
+    } else if (existingFriend && existingFriend.status === "PENDING") {
+      throw new Error("Friend request already sent");
+    } else if (existingFriend && existingFriend.status === "BLOCKED") {
+      throw new Error("You cannot send a friend request to this user");
+    }
+
+    await prisma.friend.create({
+      data: {
+        user1Id: sender.id,
+        user2Id: receiver.id,
+      },
+    });
+
+    const friendRequests = await prisma.friend.findMany({
+      where: {
+        user2Id: receiver.id,
+        status: "PENDING",
+      },
+    });
+    return friendRequests;
+  } catch (error) {
+    console.error("Error during sending friend request:", error);
+    throw new Error("Failed to send friend request");
+  }
+};

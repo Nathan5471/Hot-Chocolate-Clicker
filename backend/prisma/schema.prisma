@@ -13,10 +13,29 @@ datasource db {
   provider = "postgresql"
 }
 
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}
+
 model User {
-  id       Int    @id @default(autoincrement())
-  username String @unique
-  password String
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  password     String
+  user1Friends Friend[] @relation("user1Friends")
+  user2Friends Friend[] @relation("user2Friends")
+}
+
+model Friend {
+  id      Int                 @id @default(autoincrement())
+  user1   User                @relation("user1Friends", fields: [user1Id], references: [id])
+  user1Id Int
+  user2   User?               @relation("user2Friends", fields: [user2Id], references: [id])
+  user2Id Int?
+  status  FriendRequestStatus @default(PENDING)
+
+  @@unique([user1Id, user2Id])
 }
 
 model Game {
