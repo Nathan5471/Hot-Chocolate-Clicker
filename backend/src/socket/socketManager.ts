@@ -9,6 +9,7 @@ import {
   purchaseBooster,
   tickHotChocolatesPerSecond,
 } from "../controllers/gameController";
+import { updateUsername, updatePassword } from "../controllers/authController";
 import socketAuthenticate from "../utils/socketAuthenticate";
 
 const gameSocket = (io: Server) => {
@@ -32,6 +33,8 @@ const gameSocket = (io: Server) => {
     try {
       const user = await socketAuthenticate(token);
       (socket as any).user = user;
+      const cleanedUser = { id: user.id, username: user.username };
+      socket.emit("userUpdated", cleanedUser);
       next();
     } catch (error) {
       return next(new Error("Unauthorized"));
@@ -62,7 +65,9 @@ const gameSocket = (io: Server) => {
           activePlayerCount[game.id],
         );
       } catch (error) {
-        socket.emit("error", { action: "join", error });
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to join game";
+        socket.emit("error", { action: "join", errorMessage });
       }
     });
 
@@ -81,7 +86,31 @@ const gameSocket = (io: Server) => {
         const games = await getGames();
         io.to("waitingRoom").emit("games", games);
       } catch (error) {
-        socket.emit("error", { action: "create", error });
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to create game";
+        socket.emit("error", { action: "create", errorMessage });
+      }
+    });
+
+    socket.on("updateUsername", async (newUsername: string) => {
+      try {
+        const updatedUser = await updateUsername(user.id, newUsername);
+        (socket as any).user = updatedUser;
+        socket.emit("userUpdated");
+      } catch (error) {
+        socket.emit("error", { action: "updateUsername", error });
+      }
+    });
+
+    socket.on("updatePassword", async (newPassword: string) => {
+      try {
+        const updatedUser = await updatePassword(user.id, newPassword);
+        (socket as any).user = updatedUser;
+        socket.emit("userUpdated");
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to update password";
+        socket.emit("error", { action: "updatePassword", errorMessage });
       }
     });
 
@@ -90,7 +119,9 @@ const gameSocket = (io: Server) => {
         const updatedGame = await click(gameId);
         io.to(`game_${gameId}`).emit("gameUpdated", updatedGame);
       } catch (error) {
-        socket.emit("error", { action: "click", error });
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to click";
+        socket.emit("error", { action: "click", errorMessage });
       }
     });
 
@@ -99,7 +130,9 @@ const gameSocket = (io: Server) => {
         const updatedGame = await purchaseUpgrade(gameId, upgrade);
         io.to(`game_${gameId}`).emit("gameUpdated", updatedGame);
       } catch (error) {
-        socket.emit("error", { action: "purchase", error });
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to purchase upgrade";
+        socket.emit("error", { action: "purchase", errorMessage });
       }
     });
 
@@ -108,7 +141,9 @@ const gameSocket = (io: Server) => {
         const updatedGame = await purchaseBooster(gameId, booster);
         io.to(`game_${gameId}`).emit("gameUpdated", updatedGame);
       } catch (error) {
-        socket.emit("error", { action: "purchaseBooster", error });
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to purchase booster";
+        socket.emit("error", { action: "purchaseBooster", errorMessage });
       }
     });
 

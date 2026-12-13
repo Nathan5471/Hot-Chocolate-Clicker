@@ -3,6 +3,11 @@ import socket from "./socket";
 import formatNumber from "./utils/formatNumber";
 import { toast } from "react-toastify";
 
+interface Error {
+  action: string;
+  errorMessage: string;
+}
+
 interface Game {
   id: number;
   hotChocolates: number;
@@ -28,6 +33,7 @@ function App() {
   const [currentPage, setCurrentPage] = useState<
     "loading" | "gameList" | "createGame" | "inGame" | "accountSettings"
   >("loading");
+  const [error, setError] = useState<Error | null>(null);
   const [gameList, setGameList] = useState<number[]>([]);
   const [game, setGame] = useState<Game | null>(null);
   const [playerCount, setPlayerCount] = useState<number>(0);
@@ -50,6 +56,10 @@ function App() {
       }
     });
 
+    socket.on("updatedUser", () => {
+      toast.success("User updated successfully");
+    });
+
     socket.on("gameJoined", (game: Game) => {
       setGame(game);
     });
@@ -62,18 +72,40 @@ function App() {
       setPlayerCount(newPlayerCount);
     });
 
-    socket.on("error", (data: { action: string; error: Error }) => {
-      console.error(`Error during ${data.action}:`, data.error);
-      toast.error(`Error during ${data.action}`);
+    socket.on("error", (data: { action: string; errorMessage: string }) => {
+      console.error(`Error during ${data.action}:`, data.errorMessage);
+      setError(data);
+      if (
+        data.action !== "updateUsername" &&
+        data.action !== "updatePassword"
+      ) {
+        toast.error(`Error during ${data.action}`);
+      }
     });
 
-    socket.on("connect_error", (error: Error) => {
-      console.error("Connection error:", error);
-      if (error.message === "Unauthorized") {
+    socket.on("connect_error", (connectionError: any) => {
+      console.error("Connection error:", connectionError);
+      if (connectionError.message === "Unauthorized") {
         window.location.href = "/login";
       }
     });
   }, []);
+
+  const updateUsername = () => {
+    if (!newUsername) return;
+    if (error && error.action === "updateUsername") {
+      setError(null);
+    }
+    socket.emit("updateUsername", newUsername);
+  };
+
+  const updatePassword = () => {
+    if (!newPassword) return;
+    if (error && error.action === "updatePassword") {
+      setError(null);
+    }
+    socket.emit("updatePassword", newPassword);
+  };
 
   const joinGame = (gameId: number) => {
     socket.emit("joinGame", gameId);
@@ -186,7 +218,13 @@ function App() {
             onChange={(e) => setNewUsername(e.target.value)}
             className="mt-1 p-2 rounded-lg w-full bg-primary-a2"
           />
-          <button className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold">
+          {error && error.action === "updateUsername" && (
+            <p className="text-red-500 text-2xl mt-2">{error.errorMessage}</p>
+          )}
+          <button
+            className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold"
+            onClick={updateUsername}
+          >
             Update Username
           </button>
           <label
@@ -211,7 +249,13 @@ function App() {
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
-          <button className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold">
+          {error && error.action === "updatePassword" && (
+            <p className="text-red-500 text-2xl mt-2">{error.errorMessage}</p>
+          )}
+          <button
+            className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold"
+            onClick={updatePassword}
+          >
             Update Password
           </button>
         </div>

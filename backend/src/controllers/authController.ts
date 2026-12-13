@@ -68,3 +68,51 @@ export const login = async (req: any, res: any) => {
     return res.status(500).json({ error: "Failed to login" });
   }
 };
+
+export const updateUsername = async (userId: number, newUsername: string) => {
+  try {
+    const existingUser = await prisma.user.findUnique({
+      where: { username: newUsername },
+    });
+    if (existingUser) {
+      throw new Error("Username already exists");
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: { username: newUsername },
+    });
+    return updatedUser;
+  } catch (error) {
+    console.error("Error during username update:", error);
+    throw new Error("Failed to update username");
+  }
+};
+
+export const updatePassword = async (userId: number, newPassword: string) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword },
+    });
+    return updatedUser;
+  } catch (error) {
+    console.error("Error during password update:", error);
+    throw new Error("Failed to update password");
+  }
+};
