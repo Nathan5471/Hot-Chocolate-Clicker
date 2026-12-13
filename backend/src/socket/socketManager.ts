@@ -1,4 +1,5 @@
 import { Server, Socket } from "socket.io";
+import { parseCookie } from "cookie";
 import {
   getGames,
   getGame,
@@ -8,6 +9,7 @@ import {
   purchaseBooster,
   tickHotChocolatesPerSecond,
 } from "../controllers/gameController";
+import socketAuthenticate from "../utils/socketAuthenticate";
 
 const gameSocket = (io: Server) => {
   let activePlayerCount: { [key: number]: number } = {};
@@ -19,7 +21,25 @@ const gameSocket = (io: Server) => {
     }
   }, 1000);
 
+  io.use(async (socket: Socket, next) => {
+    const cookies = parseCookie(socket.handshake.headers.cookie || "");
+    const token = cookies.token;
+
+    if (!token) {
+      return next(new Error("Unauthorized"));
+    }
+
+    try {
+      const user = await socketAuthenticate(token);
+      (socket as any).user = user;
+      next();
+    } catch (error) {
+      return next(new Error("Unauthorized"));
+    }
+  });
+
   io.on("connection", async (socket: Socket) => {
+    const user = (socket as any).user;
     socket.join("waitingRoom");
     const games = await getGames();
     socket.emit("games", games);

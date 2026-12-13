@@ -56,6 +56,13 @@ function App() {
       console.error(`Error during ${data.action}:`, data.error);
       toast.error(`Error during ${data.action}`);
     });
+
+    socket.on("connect_error", (error: Error) => {
+      console.error("Connection error:", error);
+      if (error.message === "Unauthorized") {
+        window.location.href = "/login";
+      }
+    });
   }, []);
 
   const joinGame = (gameId: number) => {
@@ -92,7 +99,7 @@ function App() {
         1.25 **
           upgradeAmountMap[
             upgrade as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
-          ]
+          ],
     );
     if (price > game.hotChocolates) return;
     socket.emit("purchaseUpgrade", game.id, upgrade);
@@ -159,7 +166,7 @@ function App() {
               <p className="text-2xl">
                 {formatNumber(
                   game.hotChocolatesPerClick *
-                    game.hotChocolatesPerClickMultiplier
+                    game.hotChocolatesPerClickMultiplier,
                 )}
               </p>
               <p>Per Click</p>
@@ -183,7 +190,7 @@ function App() {
                     game.upgrade8 +
                     game.upgrade9 +
                     game.upgrade10 +
-                    game.upgrade11
+                    game.upgrade11,
                 )}
               </p>
               <p>Purchases</p>
@@ -206,7 +213,7 @@ function App() {
             const remainingBoosters = Object.keys(boosterMap).filter(
               (booster) => {
                 return !game.purchasedBoosters.includes(Number(booster));
-              }
+              },
             );
             const booster =
               boosterMap[Number(remainingBoosters[0]) as 1 | 2 | 3 | 4 | 5];
@@ -235,7 +242,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 1 * 0.4) * 1.4 ** game.upgrade1)
+                  Math.round(105.36 ** (0.6 + 1 * 0.4) * 1.4 ** game.upgrade1),
                 )}{" "}
                 HCs
               </p>
@@ -252,7 +259,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 2 * 0.4) * 1.4 ** game.upgrade2)
+                  Math.round(105.36 ** (0.6 + 2 * 0.4) * 1.4 ** game.upgrade2),
                 )}{" "}
                 HCs
               </p>
@@ -269,7 +276,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 3 * 0.4) * 1.4 ** game.upgrade3)
+                  Math.round(105.36 ** (0.6 + 3 * 0.4) * 1.4 ** game.upgrade3),
                 )}{" "}
                 HCs
               </p>
@@ -286,7 +293,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 4 * 0.4) * 1.4 ** game.upgrade4)
+                  Math.round(105.36 ** (0.6 + 4 * 0.4) * 1.4 ** game.upgrade4),
                 )}{" "}
                 HCs
               </p>
@@ -303,7 +310,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 5 * 0.4) * 1.4 ** game.upgrade5)
+                  Math.round(105.36 ** (0.6 + 5 * 0.4) * 1.4 ** game.upgrade5),
                 )}{" "}
                 HCs
               </p>
@@ -320,7 +327,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 6 * 0.4) * 1.4 ** game.upgrade6)
+                  Math.round(105.36 ** (0.6 + 6 * 0.4) * 1.4 ** game.upgrade6),
                 )}{" "}
                 HCs
               </p>
@@ -337,7 +344,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 7 * 0.4) * 1.4 ** game.upgrade7)
+                  Math.round(105.36 ** (0.6 + 7 * 0.4) * 1.4 ** game.upgrade7),
                 )}{" "}
                 HCs
               </p>
@@ -354,7 +361,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 8 * 0.4) * 1.4 ** game.upgrade8)
+                  Math.round(105.36 ** (0.6 + 8 * 0.4) * 1.4 ** game.upgrade8),
                 )}{" "}
                 HCs
               </p>
@@ -371,7 +378,7 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 9 * 0.4) * 1.4 ** game.upgrade9)
+                  Math.round(105.36 ** (0.6 + 9 * 0.4) * 1.4 ** game.upgrade9),
                 )}{" "}
                 HCs
               </p>
@@ -388,7 +395,9 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 10 * 0.4) * 1.4 ** game.upgrade10)
+                  Math.round(
+                    105.36 ** (0.6 + 10 * 0.4) * 1.4 ** game.upgrade10,
+                  ),
                 )}{" "}
                 HCs
               </p>
@@ -405,7 +414,9 @@ function App() {
               </h2>
               <p className="ml-auto">
                 {formatNumber(
-                  Math.round(105.36 ** (0.6 + 11 * 0.4) * 1.4 ** game.upgrade11)
+                  Math.round(
+                    105.36 ** (0.6 + 11 * 0.4) * 1.4 ** game.upgrade11,
+                  ),
                 )}{" "}
                 HCs
               </p>
