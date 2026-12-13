@@ -124,6 +124,20 @@ export const getFriendRequests = async (userId: number) => {
         user2Id: userId,
         status: "PENDING",
       },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
     });
     return friendRequests;
   } catch (error) {
@@ -138,6 +152,20 @@ export const getSentFriendRequests = async (userId: number) => {
       where: {
         user1Id: userId,
         status: "PENDING",
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
       },
     });
     return sentFriendRequests;
@@ -156,6 +184,20 @@ export const getFriends = async (userId: number) => {
           { user2Id: userId, status: "ACCEPTED" },
         ],
       },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
     });
     return friends;
   } catch (error) {
@@ -170,6 +212,20 @@ export const getBlockedUsers = async (userId: number) => {
       where: {
         user1Id: userId,
         status: "BLOCKED",
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
       },
     });
     return blockedUsers;
@@ -227,6 +283,20 @@ export const sendFriendRequest = async (
         user2Id: receiver.id,
         status: "PENDING",
       },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
     });
     return friendRequests;
   } catch (error) {
@@ -264,6 +334,20 @@ export const acceptFriendRequest = async (
         user2Id: userId,
         status: "PENDING",
       },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
     });
     return updatedFriendRequests;
   } catch (error) {
@@ -297,6 +381,20 @@ export const rejectFriendRequest = async (
       where: {
         user2Id: userId,
         status: "PENDING",
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
       },
     });
     return updatedFriendRequests;
@@ -332,6 +430,20 @@ export const cancelFriendRequest = async (
       where: {
         user1Id: userId,
         status: "PENDING",
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
       },
     });
     return updatedSendFriendRequests;
@@ -386,6 +498,20 @@ export const blockUser = async (userId: number, blockedUsername: string) => {
         user1Id: userId,
         status: "BLOCKED",
       },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
     });
     return updatedBlockedUsers;
   } catch (error) {
@@ -425,6 +551,20 @@ export const unblockUser = async (userId: number, blockId: number) => {
         user1Id: userId,
         status: "BLOCKED",
       },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
     });
     return updatedBlockedUsers;
   } catch (error) {
@@ -457,6 +597,20 @@ export const removeFriend = async (friendId: number, userId: number) => {
           { user1Id: userId, status: "ACCEPTED" },
           { user2Id: userId, status: "ACCEPTED" },
         ],
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
       },
     });
     return friends;

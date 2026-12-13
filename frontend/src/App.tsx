@@ -29,9 +29,29 @@ interface Game {
   upgrade11: number;
 }
 
+interface FriendRequest {
+  id: number;
+  user1: {
+    id: number;
+    username: string;
+  };
+  user1Id: number;
+  user2: {
+    id: number;
+    username: string;
+  };
+  user2Id: number;
+  status: "PENDING" | "ACCEPTED" | "BLOCKED";
+}
+
 function App() {
   const [currentPage, setCurrentPage] = useState<
-    "loading" | "gameList" | "createGame" | "inGame" | "accountSettings"
+    | "loading"
+    | "gameList"
+    | "createGame"
+    | "inGame"
+    | "accountSettings"
+    | "manageFriends"
   >("loading");
   const [error, setError] = useState<Error | null>(null);
   const [gameList, setGameList] = useState<number[]>([]);
@@ -47,6 +67,12 @@ function App() {
   const [newUsername, setNewUsername] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+  const [sentFriendRequests, setSentFriendRequests] = useState<FriendRequest[]>(
+    [],
+  );
+  const [friends, setFriends] = useState<FriendRequest[]>([]);
+  const [blockedUsers, setBlockedUsers] = useState<FriendRequest[]>([]);
 
   useEffect(() => {
     socket.on("games", (games: number[]) => {
@@ -58,6 +84,22 @@ function App() {
 
     socket.on("updatedUser", () => {
       toast.success("User updated successfully");
+    });
+
+    socket.on("friendRequests", (requests: FriendRequest[]) => {
+      setFriendRequests(requests);
+    });
+
+    socket.on("sentFriendRequests", (requests: FriendRequest[]) => {
+      setSentFriendRequests(requests);
+    });
+
+    socket.on("friends", (friends: FriendRequest[]) => {
+      setFriends(friends);
+    });
+
+    socket.on("blockedUsers", (blockedUsers: FriendRequest[]) => {
+      setBlockedUsers(blockedUsers);
     });
 
     socket.on("gameJoined", (game: Game) => {
@@ -202,7 +244,7 @@ function App() {
   if (currentPage === "accountSettings") {
     return (
       <div className="w-screen h-screen flex bg-primary-a0 items-center justify-center">
-        <div className="w-1/3 h-4/7 flex flex-col bg-primary-a1 rounded-lg p-4">
+        <div className="w-1/3 h-2/3 flex flex-col bg-primary-a1 rounded-lg p-4">
           <h1 className="text-3xl text-center font-bold">Account Settings</h1>
           <label
             htmlFor="username"
@@ -258,10 +300,94 @@ function App() {
           >
             Update Password
           </button>
+          <label className="text-xl font-bold text-left mt-4">Friends</label>
+          <button
+            className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold"
+            onClick={() => setCurrentPage("manageFriends")}
+          >
+            Manage Friends
+          </button>
         </div>
         <button
           className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
           onClick={() => setCurrentPage("gameList")}
+        >
+          Back
+        </button>
+      </div>
+    );
+  }
+
+  if (currentPage === "manageFriends") {
+    return (
+      <div className="w-screen h-screen flex flex-row bg-primary-a0 items-center justify-center gap-4 p-4">
+        <div className="w-full h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
+          <h2 className="text-xl font-bold text-center">Friends</h2>
+          {friends.length === 0 ? (
+            <p className="text-center mt-2">You don't have any friends yet</p>
+          ) : (
+            <p>To be implemented</p>
+          )}
+        </div>
+        <div className="w-full h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
+          <h2 className="text-xl font-bold text-center">Friend Requests</h2>
+          <div className="flex flex-row gap-2 mt-1">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Username"
+              className="p-2 rounded-lg w-full bg-primary-a2"
+            />
+            <button className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold">
+              Send
+            </button>
+          </div>
+          {friendRequests.length === 0 ? (
+            <p className="text-center mt-2">
+              You don't have any friend requests yet
+            </p>
+          ) : (
+            <p>To be implemented</p>
+          )}
+        </div>
+        <div className="w-full h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
+          <h2 className="text-xl font-bold text-center">
+            Sent Friend Requests
+          </h2>
+          {sentFriendRequests.length === 0 ? (
+            <p className="text-center mt-2">
+              You haven't sent any friend requests yet
+            </p>
+          ) : (
+            <p>To be implemented</p>
+          )}
+        </div>
+        <div className="w-full h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
+          <h2 className="text-xl font-bold text-center">Blocked Users</h2>
+          <div className="flex flex-row gap-2 mt-1">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Username"
+              className="p-2 rounded-lg w-full bg-primary-a2"
+            />
+            <button className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold">
+              Block
+            </button>
+          </div>
+          {blockedUsers.length === 0 ? (
+            <p className="text-center mt-2">
+              You haven't blocked any users yet
+            </p>
+          ) : (
+            <p>To be implemented</p>
+          )}
+        </div>
+        <button
+          className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
+          onClick={() => setCurrentPage("accountSettings")}
         >
           Back
         </button>
@@ -587,12 +713,6 @@ function App() {
         <p className="absolute top-2 left-2 text-xl">
           {playerCount} Players Online
         </p>
-        <button
-          className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
-          onClick={() => setCurrentPage("accountSettings")}
-        >
-          Account Settings
-        </button>
       </div>
     );
   }
