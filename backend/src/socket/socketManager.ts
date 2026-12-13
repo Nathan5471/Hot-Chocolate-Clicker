@@ -16,6 +16,8 @@ import {
   acceptFriendRequest,
   rejectFriendRequest,
   cancelFriendRequest,
+  blockUser,
+  removeFriend,
 } from "../controllers/authController";
 import socketAuthenticate from "../utils/socketAuthenticate";
 
@@ -175,17 +177,39 @@ const gameSocket = (io: Server) => {
 
     socket.on("cancelFriendRequest", async (friendRequestId: number) => {
       try {
-        const updatedSendFriendRequests = await cancelFriendRequest(
+        const updatedSentFriendRequests = await cancelFriendRequest(
           friendRequestId,
           user.id,
         );
-        socket.emit("sendFriendRequests", updatedSendFriendRequests);
+        socket.emit("sentFriendRequests", updatedSentFriendRequests);
       } catch (error) {
         const errorMessage =
           error instanceof Error
             ? error.message
             : "Failed to cancel friend request";
         socket.emit("error", { action: "cancelFriendRequest", errorMessage });
+      }
+    });
+
+    socket.on("blockUser", async (blockedUsername: string) => {
+      try {
+        const updatedBlockedUsers = await blockUser(user.id, blockedUsername);
+        socket.emit("blockedUsers", updatedBlockedUsers);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to block user";
+        socket.emit("error", { action: "blockUser", errorMessage });
+      }
+    });
+
+    socket.on("removeFriend", async (friendId: number) => {
+      try {
+        const updatedFriends = await removeFriend(friendId, user.id);
+        socket.emit("friends", updatedFriends);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to remove friend";
+        socket.emit("error", { action: "removeFriend", errorMessage });
       }
     });
 

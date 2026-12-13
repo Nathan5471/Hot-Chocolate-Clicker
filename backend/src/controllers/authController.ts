@@ -278,3 +278,89 @@ export const cancelFriendRequest = async (
     throw new Error("Failed to cancel friend request");
   }
 };
+
+export const blockUser = async (userId: number, blockedUsername: string) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const blockedUser = await prisma.user.findUnique({
+      where: { username: blockedUsername },
+    });
+    if (!blockedUser) {
+      throw new Error("Blocked user not found");
+    }
+
+    const existingFriendRequest = await prisma.friend.findFirst({
+      where: {
+        OR: [
+          { user1Id: userId, user2Id: blockedUser.id },
+          { user1Id: blockedUser.id, user2Id: userId },
+        ],
+      },
+    });
+
+    if (existingFriendRequest) {
+      if (existingFriendRequest.status === "BLOCKED") {
+        throw new Error("There is already a blocking");
+      }
+      await prisma.friend.delete({ where: { id: existingFriendRequest.id } });
+    }
+
+    await prisma.friend.create({
+      data: {
+        user1Id: userId,
+        user2Id: blockedUser.id,
+        status: "BLOCKED",
+      },
+    });
+
+    const updatedBlockedUsers = await prisma.friend.findMany({
+      where: {
+        user1Id: userId,
+        status: "BLOCKED",
+      },
+    });
+    return updatedBlockedUsers;
+  } catch (error) {
+    console.error("Error during blocking user:", error);
+    throw new Error("Failed to block user");
+  }
+};
+
+export const removeFriend = async (friendId: number, userId: number) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    const friend = await prisma.friend.findUnique({
+      where: { id: friendId },
+    });
+    if (!friend) {
+      throw new Error("You are not friends");
+    }
+
+    await prisma.friend.delete({
+      where: { id: friendId },
+    });
+
+    const friends = await prisma.friend.findMany({
+      where: {
+        OR: [
+          { user1Id: userId, status: "ACCEPTED" },
+          { user2Id: userId, status: "ACCEPTED" },
+        ],
+      },
+    });
+    return friends;
+  } catch (error) {
+    console.error("Error removing friend:", error);
+    throw new Error("Failed to remove friend");
+  }
+};
