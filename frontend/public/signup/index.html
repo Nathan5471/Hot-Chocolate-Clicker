@@ -16,8 +16,47 @@
         <input type="password" id="password" name="password" required />
         <button type="button" id="togglePassword">Show</button>
       </div>
+      <p class="error" id="error"></p>
       <button type="submit">Signup</button>
       <p>Already have an account? <a href="/login">Login</a></p>
     </form>
   </body>
+  <script>
+    const togglePasswordButton = document.getElementById("togglePassword");
+    const passwordInput = document.getElementById("password");
+
+    togglePasswordButton.addEventListener("click", () => {
+      const type =
+        passwordInput.getAttribute("type") === "password" ? "text" : "password";
+      passwordInput.setAttribute("type", type);
+      togglePasswordButton.textContent = type === "password" ? "Show" : "Hide";
+    });
+
+    const form = document.querySelector("form");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const errorLabel = document.getElementById("error");
+
+      try {
+        const response = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          window.location.href = "/login";
+        } else {
+          errorLabel.textContent =
+            data.error || "An error occurred. Please try again.";
+        }
+      } catch (error) {
+        errorLabel.textContent = "An error occurred. Please try again.";
+      }
+    });
+  </script>
 </html>
