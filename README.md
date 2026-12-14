@@ -17,3 +17,9 @@ This is deployed with Docker. If you want to host it yourself, use the docker-co
 I updated this project for Hack Club's Terra ([terra.hackclub.com](https://terra.hackclub.com))! I added a few features in this update including accounts, friends, and new settings for games. The account are pretty simple and you just need to create one to play. You are able to add friends and manage them. You are also able to block people if you don't want them to send you friend requests. Game's now support three privacy settings: public, password protected, and friends only. That's why I built the friends feature. I also drew a really cool hot chocolate to replace the stock image that I found off the internet. It even has "HC" and a clicker symbol to represent Hot Chocolate Clicker!
 
 ## Screenshots
+
+<img width="2879" height="1560" alt="image" src="https://github.com/user-attachments/assets/198690b4-0e63-438f-905d-87f4b37e64f3" />
+
+<img width="2879" height="1565" alt="image" src="https://github.com/user-attachments/assets/555a8d95-1017-4602-986e-7818b00fa010" />
+
+<img width="2879" height="1565" alt="image" src="https://github.com/user-attachments/assets/7f023960-4f6a-4c01-a515-6dab2d70b6e8" />
