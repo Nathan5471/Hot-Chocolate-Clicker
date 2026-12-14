@@ -278,9 +278,9 @@ export const sendFriendRequest = async (
       },
     });
 
-    const friendRequests = await prisma.friend.findMany({
+    const sentFriendRequests = await prisma.friend.findMany({
       where: {
-        user2Id: receiver.id,
+        user1Id: sender.id,
         status: "PENDING",
       },
       include: {
@@ -298,7 +298,7 @@ export const sendFriendRequest = async (
         },
       },
     });
-    return friendRequests;
+    return sentFriendRequests;
   } catch (error) {
     console.error("Error during sending friend request:", error);
     throw new Error("Failed to send friend request");

@@ -111,7 +111,8 @@ const gameSocket = (io: Server) => {
         const updatedUser = await updateUsername(user.id, newUsername);
         (socket as any).user = updatedUser;
         user = updatedUser;
-        socket.emit("userUpdated");
+        const cleanedUser = { id: user.id, username: user.username };
+        socket.emit("userUpdated", cleanedUser);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : "Failed to update username";
@@ -124,7 +125,8 @@ const gameSocket = (io: Server) => {
         const updatedUser = await updatePassword(user.id, newPassword);
         (socket as any).user = updatedUser;
         user = updatedUser;
-        socket.emit("userUpdated");
+        const cleanedUser = { id: user.id, username: user.username };
+        socket.emit("userUpdated", cleanedUser);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : "Failed to update password";
@@ -184,11 +186,11 @@ const gameSocket = (io: Server) => {
 
     socket.on("sendFriendRequest", async (receiverUsername: string) => {
       try {
-        const friendRequests = await sendFriendRequest(
+        const sentFriendRequests = await sendFriendRequest(
           user.id,
           receiverUsername,
         );
-        socket.emit("friendRequests", friendRequests);
+        socket.emit("sentFriendRequest", sentFriendRequests);
       } catch (error) {
         const errorMessage =
           error instanceof Error

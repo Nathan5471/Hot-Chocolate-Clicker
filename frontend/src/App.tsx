@@ -29,6 +29,11 @@ interface Game {
   upgrade11: number;
 }
 
+interface User {
+  id: number;
+  username: string;
+}
+
 interface FriendRequest {
   id: number;
   user1: {
@@ -64,6 +69,7 @@ function App() {
     4: { price: 3000000000, effect: 2 },
     5: { price: 600000000000, effect: 4 },
   };
+  const [user, setUser] = useState<User | null>(null);
   const [newUsername, setNewUsername] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -73,6 +79,9 @@ function App() {
   );
   const [friends, setFriends] = useState<FriendRequest[]>([]);
   const [blockedUsers, setBlockedUsers] = useState<FriendRequest[]>([]);
+  const [sendFriendRequestUsername, setSendFriendRequestUsername] =
+    useState("");
+  const [blockUserUsername, setBlockUserUsername] = useState("");
 
   useEffect(() => {
     socket.on("games", (games: number[]) => {
@@ -82,7 +91,8 @@ function App() {
       }
     });
 
-    socket.on("updatedUser", () => {
+    socket.on("updatedUser", (updatedUser: User) => {
+      setUser(updatedUser);
       toast.success("User updated successfully");
     });
 
@@ -147,6 +157,52 @@ function App() {
       setError(null);
     }
     socket.emit("updatePassword", newPassword);
+  };
+
+  const getFriendRequests = () => {
+    socket.emit("getFriendRequests");
+  };
+
+  const getSentFriendRequests = () => {
+    socket.emit("getSentFriendRequests");
+  };
+
+  const getFriends = () => {
+    socket.emit("getFriends");
+  };
+
+  const getBlockedUsers = () => {
+    socket.emit("getBlockedUsers");
+  };
+
+  const sendFriendRequest = () => {
+    if (!sendFriendRequestUsername) return;
+    socket.emit("sendFriendRequest", sendFriendRequestUsername);
+  };
+
+  const acceptFriendRequest = (requestId: number) => {
+    socket.emit("acceptFriendRequest", requestId);
+  };
+
+  const rejectFriendRequest = (requestId: number) => {
+    socket.emit("rejectFriendRequest", requestId);
+  };
+
+  const cancelFriendRequest = (requestId: number) => {
+    socket.emit("cancelFriendRequest", requestId);
+  };
+
+  const blockUser = (username?: string) => {
+    if (!blockUserUsername && !username) return;
+    socket.emit("blockUser", username || blockUserUsername);
+  };
+
+  const unblockUser = (blockId: number) => {
+    socket.emit("unblockUser", blockId);
+  };
+
+  const removeFriend = (friendId: number) => {
+    socket.emit("removeFriend", friendId);
   };
 
   const joinGame = (gameId: number) => {
@@ -310,7 +366,13 @@ function App() {
         </div>
         <button
           className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
-          onClick={() => setCurrentPage("gameList")}
+          onClick={() => {
+            getFriendRequests();
+            getSentFriendRequests();
+            getFriends();
+            getBlockedUsers();
+            setCurrentPage("gameList");
+          }}
         >
           Back
         </button>
@@ -326,7 +388,44 @@ function App() {
           {friends.length === 0 ? (
             <p className="text-center mt-2">You don't have any friends yet</p>
           ) : (
-            <p>To be implemented</p>
+            <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              {friends.map((friend) => (
+                <div
+                  key={friend.id}
+                  className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
+                >
+                  <p className="text-lg">
+                    {friend.user1Id === user?.id
+                      ? friend.user2.username
+                      : friend.user1.username}
+                  </p>
+                  <button
+                    className="ml-auto p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    onClick={() =>
+                      removeFriend(
+                        friend.user1Id === user?.id
+                          ? friend.user2Id
+                          : friend.user1Id,
+                      )
+                    }
+                  >
+                    Remove
+                  </button>
+                  <button
+                    className="ml-2 p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    onClick={() =>
+                      removeFriend(
+                        friend.user1Id === user?.id
+                          ? friend.user2Id
+                          : friend.user1Id,
+                      )
+                    }
+                  >
+                    Block
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <div className="w-full h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
@@ -336,10 +435,21 @@ function App() {
               type="text"
               id="username"
               name="username"
+              value={sendFriendRequestUsername}
+              onChange={(e) => setSendFriendRequestUsername(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  sendFriendRequest();
+                }
+              }}
               placeholder="Username"
               className="p-2 rounded-lg w-full bg-primary-a2"
             />
-            <button className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold">
+            <button
+              className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold"
+              onClick={sendFriendRequest}
+            >
               Send
             </button>
           </div>
@@ -348,7 +458,34 @@ function App() {
               You don't have any friend requests yet
             </p>
           ) : (
-            <p>To be implemented</p>
+            <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              {friendRequests.map((request) => (
+                <div
+                  key={request.id}
+                  className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
+                >
+                  <p className="text-lg">{request.user1.username}</p>
+                  <button
+                    className="ml-auto p-2 rounded-lg bg-green-500 hover:bg-green-600"
+                    onClick={() => acceptFriendRequest(request.id)}
+                  >
+                    Accept
+                  </button>
+                  <button
+                    className="ml-2 p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    onClick={() => rejectFriendRequest(request.id)}
+                  >
+                    Decline
+                  </button>
+                  <button
+                    className="ml-2 p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    onClick={() => blockUser(request.user1.username)}
+                  >
+                    Block
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <div className="w-full h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
@@ -360,7 +497,22 @@ function App() {
               You haven't sent any friend requests yet
             </p>
           ) : (
-            <p>To be implemented</p>
+            <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              {sentFriendRequests.map((request) => (
+                <div
+                  key={request.id}
+                  className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
+                >
+                  <p className="text-lg">{request.user2.username}</p>
+                  <button
+                    className="ml-auto p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    onClick={() => cancelFriendRequest(request.id)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <div className="w-full h-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
@@ -370,10 +522,21 @@ function App() {
               type="text"
               id="username"
               name="username"
+              value={blockUserUsername}
+              onChange={(e) => setBlockUserUsername(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  blockUser();
+                }
+              }}
               placeholder="Username"
               className="p-2 rounded-lg w-full bg-primary-a2"
             />
-            <button className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold">
+            <button
+              className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold"
+              onClick={() => blockUser()}
+            >
               Block
             </button>
           </div>
@@ -382,7 +545,22 @@ function App() {
               You haven't blocked any users yet
             </p>
           ) : (
-            <p>To be implemented</p>
+            <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              {blockedUsers.map((blockedUser) => (
+                <div
+                  key={blockedUser.id}
+                  className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
+                >
+                  <p className="text-lg">{blockedUser.user2.username}</p>
+                  <button
+                    className="ml-auto p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    onClick={() => unblockUser(blockedUser.id)}
+                  >
+                    Unblock
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <button
