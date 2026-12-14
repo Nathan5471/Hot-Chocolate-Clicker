@@ -287,7 +287,7 @@ const gameSocket = (io: Server) => {
 
     socket.on("unblockUser", async (blockId: number) => {
       try {
-        const updatedBlockedUsers = await unblockUser(blockId, user.id);
+        const updatedBlockedUsers = await unblockUser(user.id, blockId);
         socket.emit("blockedUsers", updatedBlockedUsers);
       } catch (error) {
         const errorMessage =
