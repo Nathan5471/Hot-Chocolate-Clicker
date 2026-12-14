@@ -295,6 +295,13 @@ function App() {
     socket.emit("purchaseBooster", game.id, booster);
   };
 
+  const leaveGame = () => {
+    socket.emit("leaveGame");
+    setGame(null);
+    setCurrentPage("gameList");
+    socket.emit("getGames");
+  };
+
   if (currentPage === "gameList") {
     return (
       <div className="w-screen h-screen flex flex-row gap-4 bg-primary-a0 p-8 items-center justify-center">
@@ -406,6 +413,12 @@ function App() {
             <p className="text-center mt-2">You haven't started any games.</p>
           ) : (
             <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              <button
+                className="mb-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold"
+                onClick={() => setCurrentPage("createGame")}
+              >
+                Create Game
+              </button>
               {gameList.myGames.map((game) => (
                 <div
                   key={game.id}
@@ -1113,6 +1126,12 @@ function App() {
         <p className="absolute top-2 left-2 text-xl">
           {playerCount} Players Online
         </p>
+        <button
+          className="absolute bottom-2 left-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold"
+          onClick={leaveGame}
+        >
+          Leave Game
+        </button>
       </div>
     );
   }

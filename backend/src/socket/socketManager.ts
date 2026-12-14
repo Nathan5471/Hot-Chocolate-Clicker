@@ -340,6 +340,14 @@ const gameSocket = (io: Server) => {
       }
     });
 
+    socket.on("leaveGame", () => {
+      if (chosenGame) {
+        socket.leave(`game_${chosenGame}`);
+        socket.join("waitingRoom");
+        chosenGame = null;
+      }
+    });
+
     socket.on("disconnect", () => {
       if (chosenGame) {
         activePlayerCount[chosenGame] -= 1;
