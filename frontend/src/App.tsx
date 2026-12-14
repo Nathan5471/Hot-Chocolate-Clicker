@@ -332,7 +332,47 @@ function App() {
               No password protected games available.
             </p>
           ) : (
-            <div className="flex flex-row gap-2 mt-1"></div>
+            <div className="flex flex-col gap-2 mt-1">
+              <div className="flex flex-row gap-2">
+                <label htmlFor="gamePassword" className="text-lg font-bold">
+                  Game Password
+                </label>
+                <input
+                  type="password"
+                  id="gamePassword"
+                  name="gamePassword"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="ml-auto p-2 rounded-lg w-full bg-primary-a2"
+                />
+              </div>
+              <div className="flex flex-col gap-2 overflow-y-auto h-full">
+                {gameList.passwordProtectedGames.map((game) => (
+                  <div
+                    key={game.id}
+                    className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
+                  >
+                    <p className="text-lg">
+                      {game.name} ({game.gameOwner || "Unknown"})
+                    </p>
+                    <button
+                      className="ml-auto p-2 rounded-lg bg-primary-a3 hover:bg-primary-a4 font-bold"
+                      onClick={() => {
+                        if (!password) {
+                          toast.error(
+                            "Please enter a password to join this game",
+                          );
+                          return;
+                        }
+                        socket.emit("joinGame", { gameId: game.id, password });
+                      }}
+                    >
+                      Join
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
         <div className="flex flex-col w-full h-10/12 bg-primary-a1 p-4 rounded-lg">
@@ -340,7 +380,24 @@ function App() {
           {gameList.friendsOnlyGames.length === 0 ? (
             <p className="text-center mt-2">No friend's games available.</p>
           ) : (
-            <p></p>
+            <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              {gameList.friendsOnlyGames.map((game) => (
+                <div
+                  key={game.id}
+                  className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
+                >
+                  <p className="text-lg">
+                    {game.name} ({game.gameOwner || "Unknown"})
+                  </p>
+                  <button
+                    className="ml-auto p-2 rounded-lg bg-primary-a3 hover:bg-primary-a4 font-bold"
+                    onClick={() => joinGame(game.id)}
+                  >
+                    Join
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <div className="flex flex-col w-full h-10/12 bg-primary-a1 p-4 rounded-lg">
@@ -348,7 +405,22 @@ function App() {
           {gameList.myGames.length === 0 ? (
             <p className="text-center mt-2">You haven't started any games.</p>
           ) : (
-            <p></p>
+            <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              {gameList.myGames.map((game) => (
+                <div
+                  key={game.id}
+                  className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
+                >
+                  <p className="text-lg">{game.name}</p>
+                  <button
+                    className="ml-auto p-2 rounded-lg bg-primary-a3 hover:bg-primary-a4 font-bold"
+                    onClick={() => joinGame(game.id)}
+                  >
+                    Join
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
         <button
