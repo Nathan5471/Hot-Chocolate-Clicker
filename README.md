@@ -12,8 +12,8 @@ For the frontend I kept it simple and only used React and TypeScript. Instead of
 
 This is deployed with Docker. If you want to host it yourself, use the docker-compose.yaml file, make sure to fill in the environment variables.
 
+## Hack Club Terra
+
+I updated this project for Hack Club's Terra ([terra.hackclub.com](https://terra.hackclub.com))! I added a few features in this update including accounts, friends, and new settings for games. The account are pretty simple and you just need to create one to play. You are able to add friends and manage them. You are also able to block people if you don't want them to send you friend requests. Game's now support three privacy settings: public, password protected, and friends only. That's why I built the friends feature. I also drew a really cool hot chocolate to replace the stock image that I found off the internet. It even has "HC" and a clicker symbol to represent Hot Chocolate Clicker!
+
 ## Screenshots
-
-<img width="1917" height="838" alt="image" src="https://github.com/user-attachments/assets/5b9fda3e-7a70-4518-97c7-e02efedeb773" />
-
-<img width="1916" height="841" alt="image" src="https://github.com/user-attachments/assets/4a74a672-74f0-44bf-a203-1fe0f76a5837" />
