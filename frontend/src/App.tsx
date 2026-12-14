@@ -138,6 +138,7 @@ function App() {
 
     socket.on("gameJoined", (game: Game) => {
       setGame(game);
+      setCurrentPage("inGame");
     });
 
     socket.on("gameUpdated", (game: Game) => {
@@ -240,9 +241,8 @@ function App() {
     socket.emit("removeFriend", friendId);
   };
 
-  const joinGame = (gameId: number) => {
-    socket.emit("joinGame", gameId);
-    setCurrentPage("inGame");
+  const joinGame = (gameId: number, password?: string) => {
+    socket.emit("joinGame", { gameId, password });
   };
 
   const createGame = () => {
@@ -364,7 +364,7 @@ function App() {
                           );
                           return;
                         }
-                        socket.emit("joinGame", { gameId: game.id, password });
+                        joinGame(game.id, password);
                       }}
                     >
                       Join

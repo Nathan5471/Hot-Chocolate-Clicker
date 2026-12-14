@@ -73,28 +73,31 @@ const gameSocket = (io: Server) => {
       }
     });
 
-    socket.on("joinGame", async (gameId: number) => {
-      try {
-        const game = await getGame(gameId);
-        socket.leave("waitingRoom");
-        socket.join(`game_${game.id}`);
-        socket.emit("gameJoined", game);
-        chosenGame = game.id;
-        if (!Object.keys(activePlayerCount).includes(String(game.id))) {
-          activePlayerCount[game.id] = 1;
-        } else {
-          activePlayerCount[game.id] += 1;
+    socket.on(
+      "joinGame",
+      async ({ gameId, password }: { gameId: number; password?: string }) => {
+        try {
+          const game = await getGame(gameId, user.id, password);
+          socket.leave("waitingRoom");
+          socket.join(`game_${game.id}`);
+          socket.emit("gameJoined", game);
+          chosenGame = game.id;
+          if (!Object.keys(activePlayerCount).includes(String(game.id))) {
+            activePlayerCount[game.id] = 1;
+          } else {
+            activePlayerCount[game.id] += 1;
+          }
+          io.to(`game_${game.id}`).emit(
+            "playerCount",
+            activePlayerCount[game.id],
+          );
+        } catch (error) {
+          const errorMessage =
+            error instanceof Error ? error.message : "Failed to join game";
+          socket.emit("error", { action: "join", errorMessage });
         }
-        io.to(`game_${game.id}`).emit(
-          "playerCount",
-          activePlayerCount[game.id],
-        );
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Failed to join game";
-        socket.emit("error", { action: "join", errorMessage });
-      }
-    });
+      },
+    );
 
     socket.on(
       "createGame",

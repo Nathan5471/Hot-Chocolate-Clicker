@@ -69,13 +69,26 @@ export const getGames = async (userId: number) => {
   }
 };
 
-export const getGame = async (id: number) => {
+export const getGame = async (
+  id: number,
+  userId: number,
+  password?: string,
+) => {
   const game = await prisma.game.findUnique({
     where: { id },
     include: { owner: { select: { id: true, username: true } } },
   });
   if (!game) {
     throw new Error("Game not found");
+  }
+  if (game.gamePrivacy === "PASSWORD_PROTECTED" && game.ownerId !== userId) {
+    if (!password) {
+      throw new Error("Password required for this game");
+    }
+    const isPasswordMatch = await bcrypt.compare(password, game.password || "");
+    if (!isPasswordMatch) {
+      throw new Error("Incorrect password for this game");
+    }
   }
   return {
     id: game.id,
