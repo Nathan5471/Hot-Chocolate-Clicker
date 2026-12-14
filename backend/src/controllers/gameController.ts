@@ -1,4 +1,5 @@
 import prisma from "../prisma/client";
+import bcrypt from "bcrypt";
 
 export const getGames = async () => {
   const games = await prisma.game.findMany();
@@ -34,8 +35,21 @@ export const getGame = async (id: number) => {
   };
 };
 
-export const createGame = async () => {
-  const game = await prisma.game.create({});
+export const createGame = async (
+  userId: number,
+  name: string,
+  privacy: "PUBLIC" | "PASSWORD_PROTECTED" | "FRIENDS_ONLY",
+  password?: string,
+) => {
+  const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
+  const game = await prisma.game.create({
+    data: {
+      ownerId: userId,
+      name,
+      gamePrivacy: privacy,
+      password: hashedPassword,
+    },
+  });
   return {
     id: game.id,
     hotChocolates: String(game.hotChocolates),
@@ -163,7 +177,7 @@ export const purchaseUpgrade = async (id: number, upgrade: number) => {
   const upgradeData =
     upgradeMap[upgrade as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11];
   const price = Math.round(
-    105.36 ** (0.6 + upgrade * 0.4) * 1.4 ** upgradeData.amount
+    105.36 ** (0.6 + upgrade * 0.4) * 1.4 ** upgradeData.amount,
   );
   if (price > game.hotChocolates) {
     throw new Error("Can't afford this upgrade");

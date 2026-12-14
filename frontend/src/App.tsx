@@ -82,6 +82,12 @@ function App() {
   const [sendFriendRequestUsername, setSendFriendRequestUsername] =
     useState("");
   const [blockUserUsername, setBlockUserUsername] = useState("");
+  const [newGameName, setNewGameName] = useState("");
+  const [newGamePrivacy, setNewGamePrivacy] = useState<
+    "PUBLIC" | "PASSWORD_PROTECTED" | "FRIENDS_ONLY"
+  >("PUBLIC");
+  const [newGamePassword, setNewGamePassword] = useState("");
+  const [showGamePassword, setShowGamePassword] = useState(false);
 
   useEffect(() => {
     socket.on("games", (games: number[]) => {
@@ -129,7 +135,8 @@ function App() {
       setError(data);
       if (
         data.action !== "updateUsername" &&
-        data.action !== "updatePassword"
+        data.action !== "updatePassword" &&
+        data.action !== "createGame"
       ) {
         toast.error(`Error during ${data.action}`);
       }
@@ -211,7 +218,13 @@ function App() {
   };
 
   const createGame = () => {
-    setCurrentPage("createGame"); // I'm gonna make a new page for making a game with settings like a monkeytype tribe
+    if (!newGameName) return;
+    if (newGamePrivacy === "PASSWORD_PROTECTED" && !newGamePassword) return;
+    socket.emit("createGame", {
+      name: newGameName,
+      privacy: newGamePrivacy,
+      password: newGamePrivacy,
+    });
   };
 
   const clickButton = () => {
@@ -282,7 +295,7 @@ function App() {
           </div>
           <button
             className="mt-2 mb-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 transition-colors"
-            onClick={createGame}
+            onClick={() => setCurrentPage("createGame")}
           >
             Create Game
           </button>
@@ -569,6 +582,92 @@ function App() {
         >
           Back
         </button>
+      </div>
+    );
+  }
+
+  if (currentPage === "createGame") {
+    return (
+      <div className="w-screen h-screen flex bg-primary-a0 items-center justify-center">
+        <div className="w-1/2 flex flex-col bg-primary-a1 rounded-lg p-4">
+          <h1 className="text-3xl text-center font-bold">Create Game</h1>
+          <div className="flex flex-row gap-2 mt-4 items-center">
+            <label htmlFor="gameName" className="text-xl font-bold w-1/4">
+              Game Name
+            </label>
+            <input
+              type="text"
+              id="gameName"
+              name="gameName"
+              value={newGameName}
+              onChange={(e) => setNewGameName(e.target.value)}
+              placeholder="Enter game name"
+              className="p-2 rounded-lg w-full bg-primary-a2"
+            />
+          </div>
+          <label htmlFor="gamePrivacy" className="text-xl font-bold mt-4">
+            Game Privacy
+          </label>
+          <div className="flex flex-row gap-2 mt-1">
+            <div
+              className={`flex items-center justify-center w-full p-2 rounded-lg font-bold ${newGamePrivacy === "PUBLIC" ? "bg-primary-a3 border-5 border-primary-a4 hover:bg-primary-a4" : "bg-primary-a2 hover:bg-primary-a3"}`}
+              onClick={() => setNewGamePrivacy("PUBLIC")}
+            >
+              Public
+            </div>
+            <div
+              className={`flex items-center justify-center w-full p-2 rounded-lg font-bold ${newGamePrivacy === "PASSWORD_PROTECTED" ? "bg-primary-a3 border-5 border-primary-a4 hover:bg-primary-a4" : "bg-primary-a2 hover:bg-primary-a3"}`}
+              onClick={() => setNewGamePrivacy("PASSWORD_PROTECTED")}
+            >
+              Password Protected
+            </div>
+            <div
+              className={`flex items-center justify-center w-full p-2 rounded-lg font-bold ${newGamePrivacy === "FRIENDS_ONLY" ? "bg-primary-a3 border-5 border-primary-a4 hover:bg-primary-a4" : "bg-primary-a2 hover:bg-primary-a3"}`}
+              onClick={() => setNewGamePrivacy("FRIENDS_ONLY")}
+            >
+              Friends Only
+            </div>
+          </div>
+          {newGamePrivacy === "PASSWORD_PROTECTED" && (
+            <div className="flex flex-row gap-2 mt-4 items-center">
+              <label htmlFor="gamePassword" className="text-xl font-bold w-1/3">
+                Game Password
+              </label>
+              <input
+                type={showGamePassword ? "text" : "password"}
+                id="gamePassword"
+                name="gamePassword"
+                value={newGamePassword}
+                onChange={(e) => setNewGamePassword(e.target.value)}
+                placeholder="Enter game password"
+                className="p-2 rounded-lg w-full bg-primary-a2"
+              />
+              <button
+                className="p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold"
+                onClick={() => setShowGamePassword(!showGamePassword)}
+              >
+                {showGamePassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          )}
+          {error && error.action === "createGame" && (
+            <p className="text-red-500 text-lg mt-2">{error.errorMessage}</p>
+          )}
+          <div className="flex flex-row gap-2 mt-4">
+            <button
+              className="w-full p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3 font-bold"
+              onClick={createGame}
+            >
+              Create Game
+            </button>
+            <button
+              className="w-full p-2 rounded-lg bg-red-500 hover:bg-red-600 font-bold"
+              onClick={() => setCurrentPage("gameList")}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

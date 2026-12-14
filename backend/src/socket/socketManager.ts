@@ -85,26 +85,37 @@ const gameSocket = (io: Server) => {
       }
     });
 
-    socket.on("createGame", async () => {
-      try {
-        const game = await createGame();
-        socket.leave("waitingRoom");
-        socket.join(`game_${game.id}`);
-        socket.emit("gameJoined", game);
-        chosenGame = game.id;
-        activePlayerCount[game.id] = 1;
-        io.to(`game_${game.id}`).emit(
-          "playerCount",
-          activePlayerCount[game.id],
-        );
-        const games = await getGames();
-        io.to("waitingRoom").emit("games", games);
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Failed to create game";
-        socket.emit("error", { action: "create", errorMessage });
-      }
-    });
+    socket.on(
+      "createGame",
+      async ({
+        name,
+        privacy,
+        password,
+      }: {
+        name: string;
+        privacy: "PUBLIC" | "PASSWORD_PROTECTED" | "FRIENDS_ONLY";
+        password?: string;
+      }) => {
+        try {
+          const game = await createGame(user.id, name, privacy, password);
+          socket.leave("waitingRoom");
+          socket.join(`game_${game.id}`);
+          socket.emit("gameJoined", game);
+          chosenGame = game.id;
+          activePlayerCount[game.id] = 1;
+          io.to(`game_${game.id}`).emit(
+            "playerCount",
+            activePlayerCount[game.id],
+          );
+          const games = await getGames();
+          io.to("waitingRoom").emit("games", games);
+        } catch (error) {
+          const errorMessage =
+            error instanceof Error ? error.message : "Failed to create game";
+          socket.emit("error", { action: "create", errorMessage });
+        }
+      },
+    );
 
     socket.on("updateUsername", async (newUsername: string) => {
       try {

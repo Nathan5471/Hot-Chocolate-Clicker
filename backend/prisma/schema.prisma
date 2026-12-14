@@ -19,12 +19,19 @@ enum FriendRequestStatus {
   BLOCKED
 }
 
+enum GamePrivacy {
+  PUBLIC
+  PASSWORD_PROTECTED
+  FRIENDS_ONLY
+}
+
 model User {
   id           Int      @id @default(autoincrement())
   username     String   @unique
   password     String
   user1Friends Friend[] @relation("user1Friends")
   user2Friends Friend[] @relation("user2Friends")
+  games        Game[]
 }
 
 model Friend {
@@ -39,22 +46,27 @@ model Friend {
 }
 
 model Game {
-  id                              Int    @id @default(autoincrement())
-  hotChocolates                   BigInt @default(0)
-  allTimeHotChocolates            BigInt @default(0)
-  hotChocolatesPerClick           BigInt @default(1)
-  hotChocolatesPerClickMultiplier Float  @default(1.0)
-  hotChocolatesPerSecond          BigInt @default(0)
-  purchasedBoosters               Int[]  @default([])
-  upgrade1                        Int    @default(0)
-  upgrade2                        Int    @default(0)
-  upgrade3                        Int    @default(0)
-  upgrade4                        Int    @default(0)
-  upgrade5                        Int    @default(0)
-  upgrade6                        Int    @default(0)
-  upgrade7                        Int    @default(0)
-  upgrade8                        Int    @default(0)
-  upgrade9                        Int    @default(0)
-  upgrade10                       Int    @default(0)
-  upgrade11                       Int    @default(0)
+  id                              Int         @id @default(autoincrement())
+  name                            String      @default("Untitled Game")
+  owner                           User?       @relation(fields: [ownerId], references: [id])
+  ownerId                         Int?
+  gamePrivacy                     GamePrivacy @default(PUBLIC)
+  password                        String?
+  hotChocolates                   BigInt      @default(0)
+  allTimeHotChocolates            BigInt      @default(0)
+  hotChocolatesPerClick           BigInt      @default(1)
+  hotChocolatesPerClickMultiplier Float       @default(1.0)
+  hotChocolatesPerSecond          BigInt      @default(0)
+  purchasedBoosters               Int[]       @default([])
+  upgrade1                        Int         @default(0)
+  upgrade2                        Int         @default(0)
+  upgrade3                        Int         @default(0)
+  upgrade4                        Int         @default(0)
+  upgrade5                        Int         @default(0)
+  upgrade6                        Int         @default(0)
+  upgrade7                        Int         @default(0)
+  upgrade8                        Int         @default(0)
+  upgrade9                        Int         @default(0)
+  upgrade10                       Int         @default(0)
+  upgrade11                       Int         @default(0)
 }
