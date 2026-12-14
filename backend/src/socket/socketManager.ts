@@ -58,9 +58,20 @@ const gameSocket = (io: Server) => {
   io.on("connection", async (socket: Socket) => {
     let user = (socket as any).user;
     socket.join("waitingRoom");
-    const games = await getGames();
+    const games = await getGames(user.id);
     socket.emit("games", games);
     let chosenGame = null as null | number;
+
+    socket.on("getGames", async () => {
+      try {
+        const games = await getGames(user.id);
+        socket.emit("games", games);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Failed to get games";
+        socket.emit("error", { action: "getGames", errorMessage });
+      }
+    });
 
     socket.on("joinGame", async (gameId: number) => {
       try {
@@ -107,8 +118,6 @@ const gameSocket = (io: Server) => {
             "playerCount",
             activePlayerCount[game.id],
           );
-          const games = await getGames();
-          io.to("waitingRoom").emit("games", games);
         } catch (error) {
           const errorMessage =
             error instanceof Error ? error.message : "Failed to create game";

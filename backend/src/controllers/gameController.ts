@@ -1,20 +1,87 @@
 import prisma from "../prisma/client";
 import bcrypt from "bcrypt";
 
-export const getGames = async () => {
-  const games = await prisma.game.findMany();
-  return games.map((game) => game.id);
+export const getGames = async (userId: number) => {
+  try {
+    const publicGames = await prisma.game.findMany({
+      where: { gamePrivacy: "PUBLIC" },
+      include: { owner: { select: { username: true } } },
+    });
+    const passwordProtectedGames = await prisma.game.findMany({
+      where: { gamePrivacy: "PASSWORD_PROTECTED" },
+      include: { owner: { select: { username: true } } },
+    });
+    const friends = await prisma.friend.findMany({
+      where: {
+        OR: [
+          { user1Id: userId, status: "ACCEPTED" },
+          { user2Id: userId, status: "ACCEPTED" },
+        ],
+      },
+    });
+    const friendIds = friends.map((friend) => {
+      return friend.user1Id === userId ? friend.user2Id : friend.user1Id;
+    });
+    const friendsOnlyGames = await prisma.game.findMany({
+      where: {
+        ownerId: { in: friendIds },
+        gamePrivacy: "FRIENDS_ONLY",
+      },
+      include: { owner: { select: { username: true } } },
+    });
+    const myGames = await prisma.game.findMany({
+      where: { ownerId: userId },
+      include: { owner: { select: { username: true } } },
+    });
+    return {
+      publicGames: publicGames
+        .filter((game) => game.ownerId !== userId)
+        .map((game) => ({
+          id: game.id,
+          name: game.name,
+          gameOwner: game.owner?.username,
+          gamePrivacy: game.gamePrivacy,
+        })),
+      passwordProtectedGames: passwordProtectedGames
+        .filter((game) => game.ownerId !== userId)
+        .map((game) => ({
+          id: game.id,
+          name: game.name,
+          gameOwner: game.owner?.username,
+          gamePrivacy: game.gamePrivacy,
+        })),
+      friendsOnlyGames: friendsOnlyGames.map((game) => ({
+        id: game.id,
+        name: game.name,
+        gameOwner: game.owner?.username,
+        gamePrivacy: game.gamePrivacy,
+      })),
+      myGames: myGames.map((game) => ({
+        id: game.id,
+        name: game.name,
+        gameOwner: game.owner?.username,
+        gamePrivacy: game.gamePrivacy,
+      })),
+    };
+  } catch (error) {
+    console.error("Error fetching public games:", error);
+    throw new Error("Error fetching games");
+  }
 };
 
 export const getGame = async (id: number) => {
   const game = await prisma.game.findUnique({
     where: { id },
+    include: { owner: { select: { id: true, username: true } } },
   });
   if (!game) {
     throw new Error("Game not found");
   }
   return {
     id: game.id,
+    name: game.name,
+    owner: game.owner,
+    gamePrivacy: game.gamePrivacy,
     hotChocolates: String(game.hotChocolates), // Convert BigInt to string since BigInt breaks Socket
     allTimeHotChocolates: String(game.allTimeHotChocolates),
     hotChocolatesPerClick: String(game.hotChocolatesPerClick),

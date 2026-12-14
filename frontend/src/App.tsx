@@ -10,6 +10,12 @@ interface Error {
 
 interface Game {
   id: number;
+  name: string;
+  owner?: {
+    id: number;
+    username: string;
+  };
+  gamePrivacy: "PUBLIC" | "PASSWORD_PROTECTED" | "FRIENDS_ONLY";
   hotChocolates: number;
   allTimeHotChocolates: number;
   hotChocolatesPerClick: number;
@@ -27,6 +33,20 @@ interface Game {
   upgrade9: number;
   upgrade10: number;
   upgrade11: number;
+}
+
+interface GameListGame {
+  id: number;
+  name: string;
+  gameOwner?: string;
+  gamePrivacy: "PUBLIC" | "PASSWORD_PROTECTED" | "FRIENDS_ONLY";
+}
+
+interface GameList {
+  publicGames: GameListGame[];
+  passwordProtectedGames: GameListGame[];
+  friendsOnlyGames: GameListGame[];
+  myGames: GameListGame[];
 }
 
 interface User {
@@ -51,15 +71,16 @@ interface FriendRequest {
 
 function App() {
   const [currentPage, setCurrentPage] = useState<
-    | "loading"
-    | "gameList"
-    | "createGame"
-    | "inGame"
-    | "accountSettings"
-    | "manageFriends"
-  >("loading");
+    "gameList" | "createGame" | "inGame" | "accountSettings" | "manageFriends"
+  >("gameList");
   const [error, setError] = useState<Error | null>(null);
-  const [gameList, setGameList] = useState<number[]>([]);
+  const [gameList, setGameList] = useState<GameList>({
+    publicGames: [],
+    passwordProtectedGames: [],
+    friendsOnlyGames: [],
+    myGames: [],
+  });
+  const [password, setPassword] = useState("");
   const [game, setGame] = useState<Game | null>(null);
   const [playerCount, setPlayerCount] = useState<number>(0);
   const boosterMap = {
@@ -90,11 +111,8 @@ function App() {
   const [showGamePassword, setShowGamePassword] = useState(false);
 
   useEffect(() => {
-    socket.on("games", (games: number[]) => {
+    socket.on("games", (games: GameList) => {
       setGameList(games);
-      if (!game) {
-        setCurrentPage("gameList");
-      }
     });
 
     socket.on("updatedUser", (updatedUser: User) => {
@@ -149,6 +167,16 @@ function App() {
       }
     });
   }, []);
+
+  useEffect(() => {
+    const refreshInterval = setInterval(() => {
+      if (currentPage === "gameList") {
+        socket.emit("getGames");
+      }
+    }, 5000);
+
+    return () => clearInterval(refreshInterval);
+  }, [currentPage]);
 
   const updateUsername = () => {
     if (!newUsername) return;
@@ -267,38 +295,61 @@ function App() {
     socket.emit("purchaseBooster", game.id, booster);
   };
 
-  if (currentPage === "loading") {
-    return (
-      <div className="w-screen h-screen flex flex-row bg-primary-a0 items-center justify-center">
-        <h1 className="text-3xl font-bold">Loading...</h1>
-      </div>
-    );
-  }
-
   if (currentPage === "gameList") {
     return (
-      <div className="w-screen h-screen flex flex-row bg-primary-a0 items-center justify-center">
-        <div className="w-1/3 h-1/2 flex flex-col items-center bg-primary-a1 rounded-lg p-4">
-          <h1 className="text-2xl text-center font-bold">Available Games</h1>
-          <div className="flex flex-col w-full h-full overflow-y-auto">
-            {gameList.map((gameId) => (
-              <div className="w-full h-15 bg-primary-a2 flex flex-row mt-2 items-center justify-center">
-                <h2 className="text-lg ml-2">Game #{gameId}</h2>
-                <button
-                  className="ml-auto mr-2 p-2 rounded-lg bg-primary-a3 hover:bg-primary-a4 transition-colors"
-                  onClick={() => joinGame(gameId)}
+      <div className="w-screen h-screen flex flex-row gap-4 bg-primary-a0 p-8 items-center justify-center">
+        <div className="flex flex-col w-full h-10/12 bg-primary-a1 p-4 rounded-lg">
+          <h2 className="text-xl font-bold text-center">Public Games</h2>
+          {gameList.publicGames.length === 0 ? (
+            <p className="text-center mt-2">No public games available.</p>
+          ) : (
+            <div className="flex flex-col gap-2 mt-1 overflow-y-auto h-full">
+              {gameList.publicGames.map((game) => (
+                <div
+                  key={game.id}
+                  className="flex flex-row items-center bg-primary-a2 p-2 rounded-lg"
                 >
-                  Join
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            className="mt-2 mb-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 transition-colors"
-            onClick={() => setCurrentPage("createGame")}
-          >
-            Create Game
-          </button>
+                  <p className="text-lg">
+                    {game.name} ({game.gameOwner || "Unknown"})
+                  </p>
+                  <button
+                    className="ml-auto p-2 rounded-lg bg-primary-a3 hover:bg-primary-a4 font-bold"
+                    onClick={() => joinGame(game.id)}
+                  >
+                    Join
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col w-full h-10/12 bg-primary-a1 p-4 rounded-lg">
+          <h2 className="text-xl font-bold text-center">
+            Password Protected Games
+          </h2>
+          {gameList.passwordProtectedGames.length === 0 ? (
+            <p className="text-center mt-2">
+              No password protected games available.
+            </p>
+          ) : (
+            <div className="flex flex-row gap-2 mt-1"></div>
+          )}
+        </div>
+        <div className="flex flex-col w-full h-10/12 bg-primary-a1 p-4 rounded-lg">
+          <h2 className="text-xl font-bold text-center">Friend's Games</h2>
+          {gameList.friendsOnlyGames.length === 0 ? (
+            <p className="text-center mt-2">No friend's games available.</p>
+          ) : (
+            <p></p>
+          )}
+        </div>
+        <div className="flex flex-col w-full h-10/12 bg-primary-a1 p-4 rounded-lg">
+          <h2 className="text-xl font-bold text-center">Your Games</h2>
+          {gameList.myGames.length === 0 ? (
+            <p className="text-center mt-2">You haven't started any games.</p>
+          ) : (
+            <p></p>
+          )}
         </div>
         <button
           className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
