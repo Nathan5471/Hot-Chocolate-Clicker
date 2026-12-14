@@ -202,11 +202,12 @@ const gameSocket = (io: Server) => {
 
     socket.on("acceptFriendRequest", async (friendRequestId: number) => {
       try {
-        const updatedFriendRequest = await acceptFriendRequest(
+        const updatedFriendData = await acceptFriendRequest(
           friendRequestId,
           user.id,
         );
-        socket.emit("friendRequests", updatedFriendRequest);
+        socket.emit("friendRequests", updatedFriendData[0]);
+        socket.emit("friends", updatedFriendData[1]);
       } catch (error) {
         const errorMessage =
           error instanceof Error
@@ -250,8 +251,10 @@ const gameSocket = (io: Server) => {
 
     socket.on("blockUser", async (blockedUsername: string) => {
       try {
-        const updatedBlockedUsers = await blockUser(user.id, blockedUsername);
-        socket.emit("blockedUsers", updatedBlockedUsers);
+        const updatedFriendData = await blockUser(user.id, blockedUsername);
+        socket.emit("blockedUsers", updatedFriendData[0]);
+        socket.emit("friends", updatedFriendData[1]);
+        socket.emit("friendRequests", updatedFriendData[2]);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : "Failed to block user";

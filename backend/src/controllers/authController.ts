@@ -349,7 +349,29 @@ export const acceptFriendRequest = async (
         },
       },
     });
-    return updatedFriendRequests;
+    const updatedFriends = await prisma.friend.findMany({
+      where: {
+        OR: [
+          { user1Id: userId, status: "ACCEPTED" },
+          { user2Id: userId, status: "ACCEPTED" },
+        ],
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
+    });
+    return [updatedFriendRequests, updatedFriends];
   } catch (error) {
     console.error("Error during accepting friend request:", error);
     throw new Error("Failed to accept friend request");
@@ -426,7 +448,7 @@ export const cancelFriendRequest = async (
       where: { id: friendRequestId },
     });
 
-    const updatedSendFriendRequests = await prisma.friend.findMany({
+    const updatedSentFriendRequests = await prisma.friend.findMany({
       where: {
         user1Id: userId,
         status: "PENDING",
@@ -446,7 +468,7 @@ export const cancelFriendRequest = async (
         },
       },
     });
-    return updatedSendFriendRequests;
+    return updatedSentFriendRequests;
   } catch (error) {
     console.error("Error during canceling friend request:", error);
     throw new Error("Failed to cancel friend request");
@@ -513,7 +535,49 @@ export const blockUser = async (userId: number, blockedUsername: string) => {
         },
       },
     });
-    return updatedBlockedUsers;
+    const updatedFriends = await prisma.friend.findMany({
+      where: {
+        OR: [
+          { user1Id: userId, status: "ACCEPTED" },
+          { user2Id: userId, status: "ACCEPTED" },
+        ],
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
+    });
+    const updatedFriendRequests = await prisma.friend.findMany({
+      where: {
+        user2Id: userId,
+        status: "PENDING",
+      },
+      include: {
+        user1: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            username: true,
+          },
+        },
+      },
+    });
+    return [updatedBlockedUsers, updatedFriends, updatedFriendRequests];
   } catch (error) {
     console.error("Error during blocking user:", error);
     throw new Error("Failed to block user");

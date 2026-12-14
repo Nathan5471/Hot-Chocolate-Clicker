@@ -359,20 +359,20 @@ function App() {
           <label className="text-xl font-bold text-left mt-4">Friends</label>
           <button
             className="mt-2 p-2 rounded-lg w-full bg-primary-a2 hover:bg-primary-a3 font-bold"
-            onClick={() => setCurrentPage("manageFriends")}
+            onClick={() => {
+              getFriendRequests();
+              getSentFriendRequests();
+              getFriends();
+              getBlockedUsers();
+              setCurrentPage("manageFriends");
+            }}
           >
             Manage Friends
           </button>
         </div>
         <button
           className="absolute top-2 right-2 p-2 rounded-lg bg-primary-a2 hover:bg-primary-a3"
-          onClick={() => {
-            getFriendRequests();
-            getSentFriendRequests();
-            getFriends();
-            getBlockedUsers();
-            setCurrentPage("gameList");
-          }}
+          onClick={() => setCurrentPage("gameList")}
         >
           Back
         </button>
@@ -400,7 +400,7 @@ function App() {
                       : friend.user1.username}
                   </p>
                   <button
-                    className="ml-auto p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    className="ml-auto p-2 rounded-lg font-bold font-white bg-red-500 hover:bg-red-600"
                     onClick={() =>
                       removeFriend(
                         friend.user1Id === user?.id
@@ -412,14 +412,14 @@ function App() {
                     Remove
                   </button>
                   <button
-                    className="ml-2 p-2 rounded-lg bg-red-500 hover:bg-red-600"
-                    onClick={() =>
-                      removeFriend(
+                    className="ml-2 p-2 rounded-lg font-bold font-white bg-red-500 hover:bg-red-600"
+                    onClick={() => {
+                      blockUser(
                         friend.user1Id === user?.id
-                          ? friend.user2Id
-                          : friend.user1Id,
-                      )
-                    }
+                          ? friend.user2.username
+                          : friend.user1.username,
+                      );
+                    }}
                   >
                     Block
                   </button>
@@ -466,19 +466,19 @@ function App() {
                 >
                   <p className="text-lg">{request.user1.username}</p>
                   <button
-                    className="ml-auto p-2 rounded-lg bg-green-500 hover:bg-green-600"
+                    className="ml-auto p-2 rounded-lg font-bold font-white bg-green-500 hover:bg-green-600"
                     onClick={() => acceptFriendRequest(request.id)}
                   >
                     Accept
                   </button>
                   <button
-                    className="ml-2 p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    className="ml-2 p-2 rounded-lg font-bold font-white bg-red-500 hover:bg-red-600"
                     onClick={() => rejectFriendRequest(request.id)}
                   >
                     Decline
                   </button>
                   <button
-                    className="ml-2 p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    className="ml-2 p-2 rounded-lg font-bold font-white bg-red-500 hover:bg-red-600"
                     onClick={() => blockUser(request.user1.username)}
                   >
                     Block
@@ -505,7 +505,7 @@ function App() {
                 >
                   <p className="text-lg">{request.user2.username}</p>
                   <button
-                    className="ml-auto p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    className="ml-auto p-2 rounded-lg font-bold font-white bg-red-500 hover:bg-red-600"
                     onClick={() => cancelFriendRequest(request.id)}
                   >
                     Cancel
@@ -553,7 +553,7 @@ function App() {
                 >
                   <p className="text-lg">{blockedUser.user2.username}</p>
                   <button
-                    className="ml-auto p-2 rounded-lg bg-red-500 hover:bg-red-600"
+                    className="ml-auto p-2 rounded-lg font-bold font-white bg-red-500 hover:bg-red-600"
                     onClick={() => unblockUser(blockedUser.id)}
                   >
                     Unblock
